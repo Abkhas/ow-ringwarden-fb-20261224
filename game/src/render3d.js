@@ -189,6 +189,14 @@ function tram(ctx, cam, x, z, colour, label, board = 'THEATRE BEND') {
     project(cam, x + Wd / 2, Ht, z + L), project(cam, x - Wd / 2, Ht, z + L),
   ];
   if (c.some((p) => !p)) return null;
+  // Long afternoon shadow raking across the causeway.
+  const sh0 = project(cam, x + Wd / 2, 0.3, z);
+  const sh1 = project(cam, x + Wd / 2 + 90, 0.3, z + 30);
+  const sh2 = project(cam, x + Wd / 2 + 90, 0.3, z + L);
+  const sh3 = project(cam, x + Wd / 2, 0.3, z + L);
+  if (sh0 && sh1 && sh2 && sh3) {
+    poly(ctx, [sh0, sh1, sh2, sh3], 'rgba(70,50,25,0.28)');
+  }
   // Headlamp beam thrown ahead down the causeway toward the gate.
   const lamp = project(cam, x, 30, z + L);
   const beamEnd = project(cam, x, 2, z + L + 330);
@@ -465,6 +473,21 @@ export function drawWorld(ctx, state, city, t) {
     }
   }
 
+  // The four turning rings as great arcs over the city, each ring's
+  // causeway band sweeping the terrain: the world structure itself,
+  // readable behind the gate silhouette.
+  [430, 700, 1010].forEach((z, i) => {
+    const l = project(cam, -1500, 0, z);
+    const r = project(cam, 1500, 0, z);
+    const top = project(cam, 0, 190 + i * 60, z);
+    if (!l || !r || !top) return;
+    ctx.strokeStyle = `rgba(181,101,29,${0.34 - i * 0.07})`;
+    ctx.lineWidth = Math.max(2, 7 * l.k);
+    ctx.beginPath();
+    ctx.moveTo(l.x, l.y);
+    ctx.quadraticCurveTo(top.x, top.y - 60 * l.k, r.x, r.y);
+    ctx.stroke();
+  });
   // City fabric, far to near.
   city.forEach((b) => building(ctx, cam, b));
   // Horizon landmark silhouettes.
@@ -472,6 +495,23 @@ export function drawWorld(ctx, state, city, t) {
   // Festival Gate arch at the vanishing point.
   drawGate(ctx, cam, t);
 
+  // Grass tufts and festival pennant stakes in the near verge.
+  for (let i = 0; i < 70; i++) {
+    const x = (i % 2 ? 1 : -1) * (62 + (i * 41) % 330);
+    const z = -24 + (i * 29) % 380;
+    if (x > 55 && x < 130) continue;
+    const p = project(cam, x, 0, z);
+    if (!p) continue;
+    const s = Math.min(20, 9 * p.k);
+    ctx.strokeStyle = i % 3 ? '#5f9e46' : '#86b84a';
+    ctx.lineWidth = Math.max(1.2, 2 * p.k);
+    for (let j = -1; j <= 1; j++) {
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.quadraticCurveTo(p.x + j * s * 0.5, p.y - s * 0.7, p.x + j * s * 0.9, p.y - s);
+      ctx.stroke();
+    }
+  }
   // Citizen column streaming on the opened road, size-graded.
   for (let i = 0; i < 16; i++) {
     const z = 120 + i * 44 + Math.sin(t * 1.4 + i) * 3;
