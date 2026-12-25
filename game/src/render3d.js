@@ -4,6 +4,7 @@
 // stream to the Festival Gate on the horizon in one frame.
 import { DISTRICTS, LANDMARKS, FORK } from './data.js';
 import { sornTramZ } from './rival.js';
+import { paintSky, paintGround, drawGiantBell, paintFinish } from './paint.js';
 
 export const W = 1024, H = 640;
 
@@ -366,6 +367,7 @@ export function drawWorld(ctx, state, city, t) {
   sky.addColorStop(0.78, '#bfe3b0'); sky.addColorStop(0.93, '#ffe3a3');
   sky.addColorStop(1, '#ffc95e');
   ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 270);
+  paintSky(ctx, W);
   // Sun high right, clear of the Windmill label, + layered ridges.
   ctx.fillStyle = 'rgba(255,243,196,0.35)';
   ctx.beginPath(); ctx.arc(918, 62, 62, 0, 7); ctx.fill();
@@ -403,6 +405,7 @@ export function drawWorld(ctx, state, city, t) {
   const gnd = ctx.createLinearGradient(0, 234, 0, H);
   gnd.addColorStop(0, '#c9d68f'); gnd.addColorStop(0.4, '#a9bd6e'); gnd.addColorStop(1, '#7d9b4e');
   ctx.fillStyle = gnd; ctx.fillRect(0, 234, W, H - 234);
+  paintGround(ctx, W, H);
   [180, 430, 700, 1010].forEach((z, i) => {
     groundQuad(ctx, cam, -1600, z, 1600, z + 46, i % 2 ? 'rgba(232,201,140,0.55)' : 'rgba(120,160,190,0.4)');
   });
@@ -574,9 +577,10 @@ export function drawWorld(ctx, state, city, t) {
   // Horizon landmark silhouettes with their distance labels restored:
   // Great Bell and the Windmill of Hours prove the world's scale.
   drawLandmarkSilhouettes(ctx, cam, state);
-  drawHorizonLabels(ctx, state);
+  // No callout tags: landmark silhouettes + giant bell carry scale.
   // Festival Gate arch at the vanishing point.
   drawGate(ctx, cam, t);
+  drawGiantBell(ctx, t);
 
   // Grass tufts and festival pennant stakes in the near verge.
   for (let i = 0; i < 70; i++) {
@@ -743,15 +747,7 @@ export function drawWorld(ctx, state, city, t) {
       ctx.beginPath(); ctx.arc(gx + 6, gy - s - 3, 3.4, 0, 7); ctx.fill();
     }
   }
-  // Painterly grain over the scene only (the HUD is drawn after, so no
-  // speckle ever crosses text), then a corner vignette.
-  let gseed = 987654321;
-  const grnd = () => ((gseed = (gseed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
-  for (let i = 0; i < 1100; i++) {
-    const gx = grnd() * W, gy = grnd() * H;
-    ctx.fillStyle = i % 2 ? 'rgba(255,246,220,0.055)' : 'rgba(40,26,12,0.05)';
-    ctx.fillRect(gx, gy, 1.8, 1.8);
-  }
+  paintFinish(ctx, W, H);
   const vig = ctx.createRadialGradient(W * 0.52, H * 0.44, H * 0.42, W * 0.52, H * 0.44, H * 0.98);
   vig.addColorStop(0, 'rgba(30,18,8,0)');
   vig.addColorStop(1, 'rgba(30,18,8,0.36)');
@@ -890,6 +886,18 @@ function drawHeroWarden(ctx, cam, state, t) {
   ctx.beginPath(); ctx.arc(headX + 8, headY - 2, 13, Math.PI * 0.9, Math.PI * 1.9); ctx.fill();
   ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3.5;
   ctx.beginPath(); ctx.arc(headX, headY + 8, 25, -0.7, 0.9); ctx.stroke();
+  // The bell-cake delivery crate strapped on his back: white iced box,
+  // red ribbon cross, tiny gold bell on top — the timed task made visible.
+  ctx.fillStyle = '#fff7e0';
+  ctx.beginPath(); ctx.roundRect(feetX - 58, shY + 18, 46, 40, 6); ctx.fill();
+  ctx.strokeStyle = '#c23325'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(feetX - 35, shY + 18); ctx.lineTo(feetX - 35, shY + 58); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(feetX - 58, shY + 38); ctx.lineTo(feetX - 12, shY + 38); ctx.stroke();
+  ctx.fillStyle = '#f2c14e';
+  ctx.beginPath();
+  ctx.moveTo(feetX - 46, shY + 18); ctx.lineTo(feetX - 24, shY + 18);
+  ctx.lineTo(feetX - 29, shY + 4); ctx.lineTo(feetX - 41, shY + 4);
+  ctx.closePath(); ctx.fill();
   // Scarf knot at the throat.
   ctx.fillStyle = '#e07a5f';
   ctx.beginPath(); ctx.ellipse(headX + 2, headY + 32, 17, 10, 0.2, 0, 7); ctx.fill();
@@ -933,7 +941,7 @@ function drawRoute(ctx, cam, pts, colour, widthM, dashed, badgeNo, badgePt) {
 function drawLandmarkSilhouettes(ctx, cam, state) {
   const spots = [
     { name: 'Great Bell', x: -470, z: 900, h: 300, kind: 'bell' },
-    { name: 'Windmill of Hours', x: 520, z: 920, h: 275, kind: 'mill' },
+    { name: 'Windmill of Hours', x: 820, z: 960, h: 275, kind: 'mill' },
     { name: 'Theatre Arch', x: -270, z: 830, h: 195, kind: 'arch' },
     { name: 'Glass Dome', x: 320, z: 850, h: 165, kind: 'dome' },
   ];

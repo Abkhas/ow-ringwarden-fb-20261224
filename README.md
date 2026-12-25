@@ -4,7 +4,9 @@
 [![make.fun rank](https://make.fun/badge/best-open-world-game-20261224-0000/Abkhas/ow-ringwarden-fb-20261224/rank.svg)](https://make.fun/c/best-open-world-game-20261224-0000)
 [![make.fun reward](https://make.fun/badge/best-open-world-game-20261224-0000/Abkhas/ow-ringwarden-fb-20261224/reward.svg)](https://make.fun/c/best-open-world-game-20261224-0000)
 
-A true-3D open-world browser game: a circular city on 4 rotating rings.
+A painterly open-world browser game: a circular city on 4 rotating rings,
+a giant Festival Bell landing at Theatre Bend, and a timed bell-cake
+delivery to race there before Sorn.
 You are the Warden. One pull on the winch turns a ring, lights 7 districts,
 reroutes 3 trams and takes 14 contracts off Sorn, the rival warden racing
 you for Theatre Bend — and a turned ring never turns back before the bell.
@@ -31,6 +33,7 @@ Chrome. No network, no build step.
 - `game/src/rival.js` — Sorn's gap, ledger and tram position
 - `game/src/tasks.js` — the active festival contract and its progress
 - `game/src/render3d.js` — the 3D world renderer
+- `game/src/paint.js` — painterly brushwork, broken colour, giant bell
 - `game/src/hud.js` — cover HUD, fork signs, chart, grade screen
 - `game/src/main.js` — state, input and the game loop
 - `main.ts` — hands the game in (copies `game/` + `screenshots/`, writes the dossier)

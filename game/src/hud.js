@@ -28,9 +28,9 @@ function text(ctx, str, x, y, size, colour = '#fff7e0', align = 'left', weight =
 export function drawCoverHud(ctx, state) {
   const fr = fractions(state);
   // Block 1: one-line bell banner, translucent, scene owns the frame.
-  panel(ctx, 14, 12, 520, 46, 'rgba(26,18,12,0.66)');
-  text(ctx, `${WORLD.bellIn} TO THE BELL · 3 DARK · ${fr.lit}/${fr.districts} LIT`,
-    28, 43, 25, '#ffd166');
+  panel(ctx, 14, 12, 612, 58, 'rgba(26,18,12,0.72)');
+  text(ctx, 'DELIVER THE BELL-CAKE · 640 m', 28, 40, 27, '#ffd166');
+  text(ctx, `SORN 1:37 BEHIND · BELL AT ${WORLD.bellIn} · ${fr.lit}/${fr.districts} LIT`, 28, 63, 17, '#fff7e0');
   // Block 2: rival-loss stamp on the scene itself, lower-right over the
   // canal grass, clear of the red tram and the fork strip below it.
   ctx.save();
