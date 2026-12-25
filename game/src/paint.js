@@ -131,24 +131,27 @@ export function paintGround(ctx, W = 1024, H = 640) {
 // cast shadow raking across the foreground. It is the landmark the
 // timed delivery races to — a 3D event in the world, not an icon.
 export function drawGiantBell(ctx, t) {
-  const cx = 622, topY = 166, botY = 340, halfW = 80;
+  // Polish12 real distance: the bell sits FAR at the road's vanishing
+  // point, a landmark you travel toward — not a close foreground cone
+  // blocking the horizon. Ground and route ribbons carry the depth.
+  const cx = 512, topY = 196, botY = 324, halfW = 47;
   const sway = Math.sin(t * 0.7) * 3;
   // Cast shadow across the causeway toward lower-left.
   ctx.fillStyle = 'rgba(52,36,16,0.30)';
   ctx.beginPath();
   ctx.moveTo(cx - halfW, botY);
   ctx.lineTo(cx + halfW, botY);
-  ctx.lineTo(cx - 210, botY + 128);
-  ctx.lineTo(cx - 330, botY + 104);
+  ctx.lineTo(cx - 120, botY + 74);
+  ctx.lineTo(cx - 190, botY + 60);
   ctx.closePath(); ctx.fill();
   // Crane ropes from off-frame top, taut, with a timber spreader bar.
-  ctx.strokeStyle = 'rgba(74,52,33,0.9)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-  [[cx - 150, -10, cx - 34, topY + 8], [cx + 170, -10, cx + 34, topY + 8],
-   [cx + 10, -10, cx + sway, topY - 6]].forEach(([x0, y0, x1, y1]) => {
+  ctx.strokeStyle = 'rgba(74,52,33,0.75)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  [[cx - 86, -10, cx - 20, topY + 8], [cx + 98, -10, cx + 20, topY + 8],
+   [cx + 6, -10, cx + sway, topY - 6]].forEach(([x0, y0, x1, y1]) => {
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 + sway, y1); ctx.stroke();
   });
   ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 10;
-  ctx.beginPath(); ctx.moveTo(cx - 58 + sway, topY - 2); ctx.lineTo(cx + 58 + sway, topY - 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - 34 + sway, topY - 2); ctx.lineTo(cx + 34 + sway, topY - 2); ctx.stroke();
   // Bell body: flared profile, painted in vertical bronze strokes.
   const profile = (u) => halfW * (0.34 + 0.42 * Math.sin(Math.min(1, u * 1.15) * Math.PI * 0.62) + 0.42 * Math.pow(u, 4));
   const body = new Path2D();
@@ -218,11 +221,11 @@ export function drawGiantBell(ctx, t) {
   ctx.globalAlpha = 1;
   // Timber plinth the bell lands on, festival bunting tied to it.
   ctx.fillStyle = '#7a5230';
-  ctx.fillRect(cx - 104, botY + 14, 208, 16);
+  ctx.fillRect(cx - 62, botY + 14, 124, 12);
   ctx.fillStyle = '#5f3f24';
-  ctx.fillRect(cx - 104, botY + 26, 208, 6);
+  ctx.fillRect(cx - 62, botY + 23, 124, 5);
   for (let i = 0; i < 7; i++) {
-    const bx = cx - 92 + i * 30;
+    const bx = cx - 54 + i * 18;
     ctx.fillStyle = ['#d64533', '#ffb703', '#2ec4b6', '#e07a5f'][i % 4];
     ctx.beginPath();
     ctx.moveTo(bx - 9, botY + 30); ctx.lineTo(bx + 9, botY + 30);

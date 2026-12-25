@@ -20,6 +20,6 @@ export function raceLabel(state) {
 // Sorn's tram position on his parallel route: he advances while the
 // player idles on foot and falls back after a ring pull reroutes him.
 export function sornTramZ(state, t) {
-  const base = state.pulled ? 196 : 300;
+  const base = state.pulled ? 452 : 560;
   return base + Math.sin(t * 0.7) * 6;
 }

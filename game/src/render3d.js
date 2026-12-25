@@ -443,6 +443,10 @@ export function drawWorld(ctx, state, city, t) {
   groundQuad(ctx, cam, -52, -212, -47, 1000, '#c98f3a');
   groundQuad(ctx, cam, 47, -212, 52, 1000, '#c98f3a');
   for (let z = -184; z < 940; z += 46) groundQuad(ctx, cam, -2.4, z, 2.4, z + 22, '#fff7e0');
+  // Wheel ruts + cobble cross-bands converging: road surface depth.
+  groundQuad(ctx, cam, -24, -212, -19, 1000, 'rgba(160,120,70,0.55)');
+  groundQuad(ctx, cam, 19, -212, 24, 1000, 'rgba(160,120,70,0.55)');
+  for (let z = -140; z < 940; z += 92) groundQuad(ctx, cam, -52, z, 52, z + 7, 'rgba(180,140,90,0.35)');
   // Tram rails, same near-foreground run.
   groundQuad(ctx, cam, -34, -212, -30, 1000, '#6b5a44');
   groundQuad(ctx, cam, -8, -212, -4, 1000, '#6b5a44');
@@ -569,6 +573,26 @@ export function drawWorld(ctx, state, city, t) {
     if (a && b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
     if (c2 && d2) { ctx.beginPath(); ctx.moveTo(c2.x, c2.y); ctx.lineTo(d2.x, d2.y); ctx.stroke(); }
   }
+  // Polish12 ground texture: ~1100 wheat/grass strokes planted in world
+  // space, shrinking with distance — the terrain surface itself reads
+  // as crossed distance (rivals' fields), not flat colour parcels.
+  let gseed = 987654321;
+  const grnd = () => ((gseed = (gseed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  for (let i = 0; i < 1100; i++) {
+    const gx = (grnd() * 2 - 1) * 980;
+    if (Math.abs(gx) < 62 || (gx > 58 && gx < 118)) continue;
+    const gz = -60 + Math.pow(grnd(), 1.6) * 980;
+    const p = project(cam, gx, 0, gz);
+    if (!p || p.x < -10 || p.x > W + 10) continue;
+    const sh = Math.max(2, 17 * p.k);
+    ctx.strokeStyle = ['rgba(214,178,94,0.75)', 'rgba(127,176,105,0.8)',
+      'rgba(233,196,106,0.7)', 'rgba(95,158,70,0.8)'][i % 4];
+    ctx.lineWidth = Math.max(1, 2.4 * p.k);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.quadraticCurveTo(p.x + sh * 0.18, p.y - sh * 0.6, p.x + sh * 0.34, p.y - sh);
+    ctx.stroke();
+  }
   // City fabric, far to near.
   city.forEach((b) => building(ctx, cam, b));
   // Horizon haze band: air between viewer and gate.
@@ -584,6 +608,7 @@ export function drawWorld(ctx, state, city, t) {
   // Festival Gate arch at the vanishing point.
   drawGate(ctx, cam, t);
   drawGiantBell(ctx, t);
+  drawHorizonLabels(ctx, state);
 
   // Grass tufts and festival pennant stakes in the near verge.
   for (let i = 0; i < 34; i++) {
@@ -675,7 +700,7 @@ export function drawWorld(ctx, state, city, t) {
     { armUp: true });
   // Our tram behind the Warden at an angle, front three-quarter to the
   // camera, wheels on the rails, driving for the Festival Gate.
-  const ourTram = tram(ctx, cam, -66, state.tramZ + 128, '#d64533', null);
+  const ourTram = tram(ctx, cam, -72, state.tramZ + 372, '#d64533', null);
   let warden = null;
   if (state.mode === 'TRAM') {
     // Riding the rear rail, scarf streaming in the slipstream.
@@ -817,7 +842,7 @@ export function drawWorld(ctx, state, city, t) {
 // tram, gate and horizon stream behind him. Back large in the near
 // foreground, feet at the frame bottom: walk-in third-person grammar.
 function drawHeroWarden(ctx, cam, state, t) {
-  const feetX = 258, feetY = 608 + Math.sin(t * 7) * 2, h = 184;
+  const feetX = 232, feetY = 608 + Math.sin(t * 7) * 2, h = 184;
   const hipY = feetY - h * 0.46, shY = feetY - h * 0.78;
   const headX = feetX + 16, headY = feetY - h * 0.93;
   // Long afternoon shadow raking away from the sun, lower-left.
@@ -849,11 +874,11 @@ function drawHeroWarden(ctx, cam, state, t) {
   // Tow rope, taut from his hands to the tram behind him.
   const handX = feetX + 58, handY = feetY - h * 0.52;
   const anchor = project(cam, -44, 18, state.tramZ + 196) || { x: 368, y: 288 };
-  ctx.strokeStyle = '#8a6a3e'; ctx.lineWidth = 9;
+  ctx.strokeStyle = '#8a6a3e'; ctx.lineWidth = 4.5;
   ctx.beginPath(); ctx.moveTo(handX, handY + 2);
   ctx.quadraticCurveTo((handX + anchor.x) / 2, (handY + anchor.y) / 2 + 9, anchor.x, anchor.y + 2);
   ctx.stroke();
-  ctx.strokeStyle = '#d9b37a'; ctx.lineWidth = 6.5;
+  ctx.strokeStyle = '#d9b37a'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(handX, handY);
   ctx.quadraticCurveTo((handX + anchor.x) / 2, (handY + anchor.y) / 2 + 7, anchor.x, anchor.y);
   ctx.stroke();
@@ -867,7 +892,9 @@ function drawHeroWarden(ctx, cam, state, t) {
   }
   // Body scaled up around the feet: back owns the near foreground.
   ctx.save();
-  ctx.translate(feetX, feetY); ctx.scale(1.52, 1.52); ctx.translate(-feetX, -feetY);
+  // Polish12: smaller in frame (~31% height) so the world, not the
+  // avatar poster, owns the shot — rivals walk a small back into depth.
+  ctx.translate(feetX, feetY); ctx.scale(1.08, 1.08); ctx.translate(-feetX, -feetY);
   // Legs mid-stride: front leg driving forward, back leg trailing.
   ctx.strokeStyle = '#3d3350'; ctx.lineWidth = 17;
   ctx.beginPath(); ctx.moveTo(feetX + 4, hipY);
@@ -964,7 +991,7 @@ function drawHeroWarden(ctx, cam, state, t) {
   ctx.fillStyle = '#e07a5f';
   ctx.beginPath(); ctx.ellipse(headX + 2, headY + 32, 17, 10, 0.2, 0, 7); ctx.fill();
   ctx.restore();
-  return { x: feetX, y: feetY - h * 1.52, hpx: h * 1.52, baseY: feetY };
+  return { x: feetX, y: feetY - h * 1.08, hpx: h * 1.08, baseY: feetY };
 }
 
 function ridge(ctx, baseY, colour, amp, phase) {
@@ -1003,7 +1030,7 @@ function drawRoute(ctx, cam, pts, colour, widthM, dashed, badgeNo, badgePt) {
 
 function drawLandmarkSilhouettes(ctx, cam, state) {
   const spots = [
-    { name: 'Great Bell', x: -470, z: 900, h: 300, kind: 'bell' },
+    { name: 'Bell Tower', x: -470, z: 900, h: 300, kind: 'bell' },
     { name: 'Windmill of Hours', x: 820, z: 960, h: 275, kind: 'mill' },
     { name: 'Theatre Arch', x: -270, z: 830, h: 195, kind: 'arch' },
     { name: 'Glass Dome', x: 320, z: 850, h: 165, kind: 'dome' },
@@ -1064,14 +1091,14 @@ function drawLandmarkSilhouettes(ctx, cam, state) {
 // Distance tags for the two scale landmarks, offset outward from each
 // tower so they never collide with the top bar, the sun or the gate.
 function drawHorizonLabels(ctx, state) {
-  const wanted = { 'Great Bell': -1, 'Windmill of Hours': 1 };
+  const wanted = { 'Bell Tower': 1, 'Windmill of Hours': -1 };
   (state.horizonLabels || []).forEach((l) => {
     const side = wanted[l.name];
     if (!side) return;
     const label = `${l.name} · ${l.dist} m`;
     ctx.font = 'bold 17px system-ui, sans-serif';
     const w = ctx.measureText(label).width + 22;
-    const x = Math.max(8, Math.min(W - w - 8, l.x + side * 46 - w / 2));
+    const x = Math.max(8, Math.min(W - w - 34, l.x + side * 84 - w / 2));
     const y = Math.max(66, l.y + 50);
     ctx.fillStyle = 'rgba(26,18,12,0.62)';
     ctx.beginPath(); ctx.roundRect(x, y, w, 27, 8); ctx.fill();
