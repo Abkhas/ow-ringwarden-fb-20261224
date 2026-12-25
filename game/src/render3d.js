@@ -601,6 +601,19 @@ export function drawWorld(ctx, state, city, t) {
   const ourTram = tram(ctx, cam, -18, state.tramZ, '#d64533', 'YOU DRIVE');
   const warden = figure(ctx, cam, -42, state.tramZ + 8, 30, '#6a3fb5', '#f0c297',
     { baseY: 38, staff: true, sash: true, halo: true, label: 'WARDEN' });
+  if (warden) {
+    // Scarf streaming in the slipstream: speed you can see.
+    ctx.fillStyle = '#e07a5f';
+    ctx.beginPath();
+    ctx.moveTo(warden.x - warden.hpx * 0.1, warden.y + warden.hpx * 0.24);
+    ctx.quadraticCurveTo(
+      warden.x - warden.hpx * 0.75, warden.y + warden.hpx * 0.1 + Math.sin(t * 6) * 4,
+      warden.x - warden.hpx * 1.05, warden.y + warden.hpx * 0.3);
+    ctx.quadraticCurveTo(
+      warden.x - warden.hpx * 0.6, warden.y + warden.hpx * 0.36,
+      warden.x - warden.hpx * 0.08, warden.y + warden.hpx * 0.38);
+    ctx.closePath(); ctx.fill();
+  }
   return { cam, bramm, sorn, warden, ourTram };
 }
 
