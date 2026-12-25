@@ -2,8 +2,9 @@
 // riding, chart and grade views. Screenshot states (?shot=cover|chart|tram|
 // grade) freeze the same live state the player reaches in play, at 30-50%
 // progress: 9 of 12 districts lit after the pull, Sorn down 14 contracts.
-import { DISTRICTS } from './data.js';
+import { DISTRICTS, LANDMARKS } from './data.js';
 import { applyFork } from './rings.js';
+import { chartNearby } from './tasks.js';
 import { W, H, buildCity, drawWorld } from './render3d.js';
 import { drawCoverHud, drawChart, drawGrade, drawTramHud, drawMutationHud } from './hud.js';
 
@@ -109,6 +110,10 @@ function step(dt) {
     state.contractsYou += 1;
     state.raceW += 1;
     state.message = 'THEATRE BEND — contract paid +4 coal. You beat Sorn to the bend.';
+  }
+  if (!shot) {
+    const found = chartNearby(state, LANDMARKS);
+    if (found) state.message = found;
   }
   if (state.mode === 'TRAM') {
     // The Warden rides the rear rail: player position tracks the tram.

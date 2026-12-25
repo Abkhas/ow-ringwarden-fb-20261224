@@ -12,6 +12,20 @@ export function activeContract(state) {
   };
 }
 
+// Discovery: walking or driving within sight of an uncharted landmark
+// charts it, so noticing the world is rewarded with completion.
+export function chartNearby(state, landmarks) {
+  for (const lm of landmarks) {
+    if (lm.charted) continue;
+    const d = Math.hypot(lm.x - state.player.x, lm.z - state.player.z);
+    if (d < 260) {
+      lm.charted = true;
+      return `Charted ${lm.name} — ${landmarks.filter((l) => l.charted).length}/${landmarks.length} landmarks.`;
+    }
+  }
+  return '';
+}
+
 export function contractProgress() {
   return {
     done: CONTRACTS.filter((c) => c.done).length,
