@@ -15,7 +15,7 @@ export function newState() {
   return {
     districts: DISTRICTS.map((d) => ({ ...d })),
     player: { x: -18, z: 8 },
-    cam: { x: 58, y: 58, z: -188, yaw: 0.03 },
+    cam: { x: 46, y: 46, z: -196, yaw: 0.02 },
     tramZ: 0,
     coal: 14,
     oil: 62,
@@ -124,9 +124,9 @@ function step(dt) {
     // Chase camera offset to the canal side, so the tram rides lower-left
     // and the road, gate and rival stay in frame while driving.
     const focusZ = state.mode === 'TRAM' ? state.tramZ : state.player.z;
-    state.cam.z += ((focusZ - 188) - state.cam.z) * Math.min(1, dt * 2);
-    state.cam.x += ((state.player.x + 76) - state.cam.x) * Math.min(1, dt * 2);
-    state.cam.y += (58 - state.cam.y) * Math.min(1, dt * 2);
+    state.cam.z += ((focusZ - 196) - state.cam.z) * Math.min(1, dt * 2);
+    state.cam.x += ((state.player.x + 64) - state.cam.x) * Math.min(1, dt * 2);
+    state.cam.y += (46 - state.cam.y) * Math.min(1, dt * 2);
   }
 }
 

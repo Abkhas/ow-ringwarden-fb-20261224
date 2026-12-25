@@ -27,51 +27,39 @@ function text(ctx, str, x, y, size, colour = '#fff7e0', align = 'left', weight =
 // Everything else lives in the small row. The scene owns the frame.
 export function drawCoverHud(ctx, state) {
   const fr = fractions(state);
-  // Block 1: countdown + loss + cascade + modes, two lines only.
-  panel(ctx, 14, 12, 492, 88);
-  text(ctx, `${WORLD.bellIn} TO THE BELL · 3 DARK`, 30, 50, 31, '#ffd166');
-  text(ctx, `${fr.lit}/${fr.districts} lit · ONE PULL LIT 7 · FESTIVAL GATE 770 m`,
-    30, 82, 19, '#9be7c4');
-
-  // Block 5: four landmark tags with live distances, spaced so none
-  // overlap; the Festival Gate tag rides above its ring silhouette.
-  const tags = (state.horizonLabels || []).filter((l) => l.name !== 'Glass Dome');
+  // Block 1: one-line bell banner, translucent, scene owns the frame.
+  panel(ctx, 14, 12, 520, 46, 'rgba(26,18,12,0.66)');
+  text(ctx, `${WORLD.bellIn} TO THE BELL · 3 DARK · ${fr.lit}/${fr.districts} LIT`,
+    28, 43, 25, '#ffd166');
+  // Landmark names as small in-world text, no plates, two only.
+  const tags = (state.horizonLabels || [])
+    .filter((l) => ['Great Bell', 'Windmill of Hours'].includes(l.name));
   tags.forEach((l) => {
-    const label = `${l.name} ${l.dist} m`;
-    ctx.font = 'bold 18px system-ui, sans-serif';
-    const w = ctx.measureText(label).width + 18;
-    const x = Math.min(Math.max(l.x - w / 2, 8), W - w - 8);
-    panel(ctx, x, l.y - 22, w, 29, 'rgba(26,18,12,0.72)');
-    text(ctx, label, x + w / 2, l.y - 2, 18, '#fff7e0', 'center');
+    text(ctx, `${l.name} ${l.dist} m`, l.x, Math.max(92, l.y), 16, '#fff7e0', 'center');
   });
-  // (Festival Gate name+distance rides in the banner, block 1, so its
-  // ring silhouette stays unobstructed.)
-
-  // Block 3: the caused-loss stamp, giant enough to read at 192px wide,
-  // grounded across the road the tram is driving.
+  // Block 2: rival-loss stamp, grounded right, clear of the road centre.
   ctx.save();
-  ctx.translate(716, 512); ctx.rotate(-0.035);
+  ctx.translate(742, 522); ctx.rotate(-0.03);
   ctx.fillStyle = 'rgba(214,69,51,0.94)';
-  ctx.beginPath(); ctx.roundRect(-248, -44, 496, 84, 12); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-218, -38, 436, 72, 12); ctx.fill();
   ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3.5; ctx.stroke();
-  text(ctx, 'SORN −14 CONTRACTS', 0, 2, 40, '#ffffff', 'center');
-  text(ctx, `YOUR PULL DID IT · YOU +${state.sornGap} m`, 0, 30, 19, '#ffe9b0', 'center');
+  text(ctx, 'SORN −14 CONTRACTS', 0, 0, 36, '#ffffff', 'center');
+  text(ctx, `YOUR PULL DID IT · YOU +${state.sornGap} m`, 0, 26, 18, '#ffe9b0', 'center');
   ctx.restore();
-
-  // Block 2: the priced fork, colours + numbers matching the routes
-  // drawn on the terrain; direct-control prompt rides inside the block.
-  panel(ctx, 14, 432, 456, 156);
-  FORK.forEach((f, i) => {
-    const y = 468 + i * 39;
-    ctx.fillStyle = f.colour;
-    ctx.beginPath(); ctx.arc(42, y - 8, 15, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 2.5; ctx.stroke();
-    text(ctx, String(f.n), 42, y - 1, 19, '#241708', 'center');
-    text(ctx, `${f.name} — ${f.price}`, 68, y, 22, f.colour);
-    text(ctx, f.consequence, 68, y + 21, 16.5, '#fff7e0', 'left', '600');
+  // Block 3: priced fork as three compact chips on the terrain edge.
+  const chips = [
+    `1 ONE PULL 2 COAL · 7 LIT`,
+    `2 LONG STAIR FREE · SORN FIRST`,
+    `3 BRIBE 5 COAL · NOW`,
+  ];
+  chips.forEach((chip, i) => {
+    const y = 468 + i * 40;
+    panel(ctx, 14, y, 322, 34, 'rgba(26,18,12,0.72)');
+    ctx.fillStyle = FORK[i].colour;
+    ctx.beginPath(); ctx.arc(34, y + 17, 12, 0, 7); ctx.fill();
+    text(ctx, chip.slice(2), 54, y + 24, 18, '#fff7e0');
   });
-  text(ctx, `${MODES.join(' · ')} · WASD drive · 1·2·3 fork · M chart`, 24, 580, 15, '#cbb98f', 'left', '600');
-
+  text(ctx, `${MODES.join(' · ')} · WASD · 1·2·3 · M chart`, 18, 596, 14, '#ffe9b0', 'left', '600');
   // Block 4: footer counts, once, one line, legible at 384px.
   ctx.fillStyle = 'rgba(26,18,12,0.88)';
   ctx.fillRect(0, H - 38, W, 38);

@@ -10,7 +10,7 @@ export const W = 1024, H = 640;
 export function makeCamera(state) {
   return {
     x: state.cam.x, y: state.cam.y, z: state.cam.z,
-    yaw: state.cam.yaw || 0, f: 640, cx: W / 2, cy: 296,
+    yaw: state.cam.yaw || 0, f: 680, cx: W / 2, cy: 274,
   };
 }
 
@@ -52,7 +52,15 @@ function building(ctx, cam, b) {
     project(cam, x + w / 2, h, z + d / 2), project(cam, x - w / 2, h, z + d / 2),
   ];
   if (c.some((p) => !p)) return;
-  poly(ctx, [c[1], c[2], c[6], c[5]], shade(colour, lit ? 0.9 : 0.8));
+  // Contact shadow raking toward the viewer grounds every house.
+  const sh = [c[0], c[1],
+    { x: c[1].x + 34 * c[1].k, y: c[1].y + 10 * c[1].k },
+    { x: c[0].x + 34 * c[0].k, y: c[0].y + 10 * c[0].k }];
+  poly(ctx, sh, 'rgba(60,45,25,0.30)');
+  // Aerial perspective: far houses melt toward the horizon haze.
+  ctx.save();
+  ctx.globalAlpha = Math.max(0.55, 1 - Math.max(0, z - 420) / 1400);
+  poly(ctx, [c[1], c[2], c[6], c[5]], shade(colour, lit ? 0.78 : 0.68));
   poly(ctx, [c[0], c[1], c[5], c[4]], shade(colour, lit ? 1.12 : 0.95));
   // Pitched roof: ridge along the depth axis, terracotta or teal.
   const ridgeH = h + Math.min(20, w * 0.42);
@@ -75,6 +83,7 @@ function building(ctx, cam, b) {
       ctx.fillRect(px - s / 2, py - s / 2, s, s * 1.3);
     }
   }
+  ctx.restore();
 }
 
 export function shade(hex, f) {
@@ -189,7 +198,7 @@ function figure(ctx, cam, x, z, height, cloak, skin, opts = {}) {
 // Sized as a cover hero: the rear face and side fill the lower third when
 // the camera rides behind it, headlamp beam reaching for the gate.
 function tram(ctx, cam, x, z, colour, label, board = 'THEATRE BEND') {
-  const L = 152, Wd = 48, Ht = 58;
+  const L = 168, Wd = 54, Ht = 66;
   const c = [
     project(cam, x - Wd / 2, 6, z), project(cam, x + Wd / 2, 6, z),
     project(cam, x + Wd / 2, 6, z + L), project(cam, x - Wd / 2, 6, z + L),
@@ -259,7 +268,7 @@ function tram(ctx, cam, x, z, colour, label, board = 'THEATRE BEND') {
   ctx.font = `bold ${Math.max(11, Math.min(24, 9 * c[0].k))}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   const boardMid = lerpP(c[4], c[5], 0.5);
-  ctx.fillText(board, boardMid.x + 16 * Math.min(1.4, c[0].k), boardMid.y + (c[0].y - c[4].y) * 0.24);
+  ctx.fillText(board, boardMid.x, boardMid.y + (c[0].y - c[4].y) * 0.24);
   // Cream waist stripe + rear windows so the hero rear face has form.
   const stripeY = (c[0].y - c[4].y) * 0.52;
   poly(ctx, [
@@ -319,10 +328,10 @@ function lerpP(a, b, t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y
 export function drawWorld(ctx, state, city, t) {
   const cam = makeCamera(state);
   // Sky: golden hour, bright at the horizon.
-  const sky = ctx.createLinearGradient(0, 0, 0, 340);
+  const sky = ctx.createLinearGradient(0, 0, 0, 300);
   sky.addColorStop(0, '#7ec8e3'); sky.addColorStop(0.55, '#cdeac0');
   sky.addColorStop(0.85, '#ffe3a3'); sky.addColorStop(1, '#ffd166');
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 340);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 302);
   // Sun + layered ridges.
   ctx.fillStyle = '#fff3c4';
   ctx.beginPath(); ctx.arc(820, 92, 44, 0, 7); ctx.fill();
@@ -340,8 +349,9 @@ export function drawWorld(ctx, state, city, t) {
     ctx.ellipse(cx0 - 40 * s, cy0 + 6 * s, 40 * s, 13 * s, 0, 0, 7);
     ctx.fill();
   }
-  ridge(ctx, 252, '#9db8a4', 26, 3);
-  ridge(ctx, 282, '#7fa383', 20, 7);
+  ridge(ctx, 214, 'rgba(157,184,164,0.75)', 30, 3);
+  ridge(ctx, 238, 'rgba(127,163,131,0.9)', 24, 7);
+  ridge(ctx, 256, '#6f9a72', 16, 11);
   // Birds crossing the horizon.
   ctx.strokeStyle = 'rgba(40,50,60,0.8)'; ctx.lineWidth = 2;
   for (let i = 0; i < 9; i++) {
@@ -352,9 +362,9 @@ export function drawWorld(ctx, state, city, t) {
     ctx.stroke();
   }
   // Ground: warm hinterland with ring bands.
-  const gnd = ctx.createLinearGradient(0, 296, 0, H);
+  const gnd = ctx.createLinearGradient(0, 258, 0, H);
   gnd.addColorStop(0, '#c9d68f'); gnd.addColorStop(0.4, '#a9bd6e'); gnd.addColorStop(1, '#7d9b4e');
-  ctx.fillStyle = gnd; ctx.fillRect(0, 296, W, H - 296);
+  ctx.fillStyle = gnd; ctx.fillRect(0, 258, W, H - 258);
   [180, 430, 700, 1010].forEach((z, i) => {
     groundQuad(ctx, cam, -1600, z, 1600, z + 46, i % 2 ? 'rgba(232,201,140,0.55)' : 'rgba(120,160,190,0.4)');
   });
@@ -496,8 +506,32 @@ export function drawWorld(ctx, state, city, t) {
     ctx.quadraticCurveTo(top.x, top.y - 60 * l.k, r.x, r.y);
     ctx.stroke();
   });
+  // Perspective furrows + hedgerows: ground texture that converges, so
+  // the terrain itself proves distance instead of reading as flat fill.
+  for (let x = -900; x <= 900; x += 90) {
+    if (Math.abs(x) < 70) continue;
+    const a = project(cam, x, 0.3, -40), b = project(cam, x, 0.3, 980);
+    if (!a || !b) continue;
+    ctx.strokeStyle = 'rgba(90,110,50,0.35)';
+    ctx.lineWidth = Math.max(1, 2.6 * a.k);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  for (let z = 0; z < 900; z += 90) {
+    const a = project(cam, -1100, 0.3, z), b = project(cam, -64, 0.3, z);
+    const c2 = project(cam, 130, 0.3, z), d2 = project(cam, 1100, 0.3, z);
+    ctx.strokeStyle = 'rgba(255,240,200,0.20)';
+    ctx.lineWidth = Math.max(1, 3 * (a ? a.k : 0.2));
+    if (a && b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    if (c2 && d2) { ctx.beginPath(); ctx.moveTo(c2.x, c2.y); ctx.lineTo(d2.x, d2.y); ctx.stroke(); }
+  }
   // City fabric, far to near.
   city.forEach((b) => building(ctx, cam, b));
+  // Horizon haze band: air between viewer and gate.
+  const haze = ctx.createLinearGradient(0, 196, 0, 320);
+  haze.addColorStop(0, 'rgba(255,227,163,0)');
+  haze.addColorStop(0.55, 'rgba(255,227,163,0.34)');
+  haze.addColorStop(1, 'rgba(255,227,163,0)');
+  ctx.fillStyle = haze; ctx.fillRect(0, 196, W, 124);
   // Horizon landmark silhouettes.
   drawLandmarkSilhouettes(ctx, cam, state);
   // Festival Gate arch at the vanishing point.
@@ -562,8 +596,8 @@ export function drawWorld(ctx, state, city, t) {
   // District signposts along the causeway, names and distances pulling
   // the eye forward ring by ring.
   const signs = [
-    { x: -132, z: 400, label: 'THEATRE BEND 640 m', colour: '#ffb703' },
-    { x: 128, z: 470, label: 'CANAL MOUTH 880 m', colour: '#2ec4b6' },
+    { x: -196, z: 430, label: 'THEATRE BEND 640 m', colour: '#ffb703' },
+    { x: 258, z: 580, label: 'CANAL MOUTH 880 m', colour: '#2ec4b6' },
   ];
   signs.forEach((s) => {
     const base = project(cam, s.x, 0, s.z);
@@ -587,20 +621,20 @@ export function drawWorld(ctx, state, city, t) {
   // Sorn's teal tram on his parallel route, Sorn himself aboard and
   // already behind: the rival is a driven vehicle in the scene, not a tag.
   const rivalZ = sornTramZ(state, t);
-  tram(ctx, cam, 208, rivalZ, '#178582', null, 'TOLLGATE');
-  const sorn = figure(ctx, cam, 208, rivalZ + 14, 24, '#0f6f6f', '#d9a066',
-    { baseY: 34, armUp: true, label: 'SORN' });
+  tram(ctx, cam, 186, rivalZ, '#178582', null, 'TOLLGATE');
+  const sorn = figure(ctx, cam, 186, rivalZ + 14, 30, '#0f6f6f', '#d9a066',
+    { baseY: 60, armUp: true });
   drawDroppedFlag(ctx, cam, 152, 196);
   // Bramm the gatekeeper on his roadside platform, waving our tram
   // through the ring gate he keeps: second acting character, in-world.
-  const bramm = figure(ctx, cam, 46, 84, 28, '#8c4a2f', '#f0c297',
-    { armUp: true, label: 'BRAMM' });
+  const bramm = figure(ctx, cam, 54, 58, 36, '#8c4a2f', '#f0c297',
+    { armUp: true });
   // Our tram, the cover hero: fills the lower third, driving toward the
   // Festival Gate, the Warden aboard at the rear rail with his staff.
   // The drive label sits clear above the roof; WARDEN tags the figure.
   const ourTram = tram(ctx, cam, -18, state.tramZ, '#d64533', 'YOU DRIVE');
-  const warden = figure(ctx, cam, -42, state.tramZ + 8, 30, '#6a3fb5', '#f0c297',
-    { baseY: 38, staff: true, sash: true, halo: true, label: 'WARDEN' });
+  const warden = figure(ctx, cam, -46, state.tramZ + 8, 38, '#6a3fb5', '#f0c297',
+    { baseY: 62, staff: true, sash: true, halo: true });
   if (warden) {
     // Scarf streaming in the slipstream: speed you can see.
     ctx.fillStyle = '#e07a5f';
@@ -614,6 +648,55 @@ export function drawWorld(ctx, state, city, t) {
       warden.x - warden.hpx * 0.08, warden.y + warden.hpx * 0.38);
     ctx.closePath(); ctx.fill();
   }
+  // Foreground framing cropped by the frame edges: a near orchard tree
+  // left and festival lantern pole right. Cropped near objects are the
+  // cheapest true-depth cue a painter renderer has.
+  const ftBase = project(cam, -196, 0, -6), ftTop = project(cam, -196, 96, -6);
+  if (ftBase && ftTop) {
+    ctx.strokeStyle = '#4a3421';
+    ctx.lineWidth = Math.max(6, 13 * ftBase.k);
+    ctx.beginPath(); ctx.moveTo(ftBase.x, ftBase.y);
+    ctx.quadraticCurveTo(ftBase.x + 26, (ftBase.y + ftTop.y) / 2, ftTop.x + 44, ftTop.y);
+    ctx.stroke();
+    const cr = Math.max(60, 92 * ftBase.k);
+    ctx.fillStyle = '#4e7d3a';
+    ctx.beginPath(); ctx.arc(ftTop.x + 30, ftTop.y - cr * 0.2, cr, 0, 7); ctx.fill();
+    ctx.fillStyle = '#63954a';
+    ctx.beginPath(); ctx.arc(ftTop.x - cr * 0.25, ftTop.y + cr * 0.25, cr * 0.72, 0, 7); ctx.fill();
+    ctx.fillStyle = '#7fb069';
+    ctx.beginPath(); ctx.arc(ftTop.x + cr * 0.55, ftTop.y + cr * 0.3, cr * 0.58, 0, 7); ctx.fill();
+    ctx.fillStyle = '#e8a13c';
+    for (let j = 0; j < 9; j++) {
+      ctx.beginPath();
+      ctx.arc(ftTop.x + Math.sin(j * 2.4) * cr * 0.8,
+        ftTop.y + Math.cos(j * 1.9) * cr * 0.55,
+        Math.max(3, 5 * ftBase.k), 0, 7);
+      ctx.fill();
+    }
+  }
+  const lpBase = project(cam, 252, 0, 6), lpTop = project(cam, 252, 92, 6);
+  if (lpBase && lpTop) {
+    ctx.strokeStyle = '#3d2c1c';
+    ctx.lineWidth = Math.max(5, 9 * lpBase.k);
+    ctx.beginPath(); ctx.moveTo(lpBase.x, lpBase.y); ctx.lineTo(lpTop.x, lpTop.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(lpTop.x, lpTop.y);
+    ctx.lineTo(lpTop.x - 54 * lpBase.k, lpTop.y + 8); ctx.stroke();
+    const lx = lpTop.x - 54 * lpBase.k, ly = lpTop.y + 8;
+    const glow = ctx.createRadialGradient(lx, ly + 22, 2, lx, ly + 22, 52 * lpBase.k);
+    glow.addColorStop(0, 'rgba(255,209,102,0.85)');
+    glow.addColorStop(1, 'rgba(255,209,102,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(lx, ly + 22, 52 * lpBase.k, 0, 7); ctx.fill();
+    ctx.fillStyle = '#d64533';
+    ctx.beginPath(); ctx.roundRect(lx - 13, ly, 26, 40, 7); ctx.fill();
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath(); ctx.roundRect(lx - 8, ly + 6, 16, 28, 5); ctx.fill();
+  }
+  // Corner vignette: contrast that lets the scene, not plates, hold text.
+  const vig = ctx.createRadialGradient(W * 0.52, H * 0.44, H * 0.42, W * 0.52, H * 0.44, H * 0.98);
+  vig.addColorStop(0, 'rgba(30,18,8,0)');
+  vig.addColorStop(1, 'rgba(30,18,8,0.34)');
+  ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
   return { cam, bramm, sorn, warden, ourTram };
 }
 
