@@ -25,7 +25,7 @@ function text(ctx, str, x, y, size, colour = '#fff7e0', align = 'left', weight =
 export function drawCoverHud(ctx, state) {
   const fr = fractions(state);
   // Block 1: countdown + loss + cascade + modes, two lines only.
-  panel(ctx, 14, 12, 572, 88);
+  panel(ctx, 14, 12, 548, 88);
   text(ctx, `${WORLD.bellIn} TO THE BELL — 3 DISTRICTS DARK`, 30, 50, 30, '#ffd166');
   text(ctx, `${fr.lit}/${fr.districts} lit · ONE PULL LIT 7 · ${MODES.join(' · ')}`,
     30, 82, 19, '#9be7c4');
@@ -41,8 +41,8 @@ export function drawCoverHud(ctx, state) {
     panel(ctx, x, l.y - 22, w, 29, 'rgba(26,18,12,0.72)');
     text(ctx, label, x + w / 2, l.y - 2, 18, '#fff7e0', 'center');
   });
-  panel(ctx, 462, 96, 212, 31, 'rgba(26,18,12,0.72)');
-  text(ctx, 'Festival Gate 770 m', 568, 118, 18, '#ffd166', 'center');
+  panel(ctx, 688, 118, 212, 31, 'rgba(26,18,12,0.72)');
+  text(ctx, 'Festival Gate 770 m', 794, 140, 18, '#ffd166', 'center');
 
   // Block 3: the caused-loss stamp, giant enough to read at 192px wide,
   // grounded across the road the tram is driving.
@@ -108,8 +108,8 @@ export function drawChart(ctx, state) {
     ctx.strokeStyle = '#5b3a1e'; ctx.lineWidth = 2.5; ctx.stroke();
     const dx = p.x - cx, dy = p.y - cy;
     const len = Math.hypot(dx, dy) || 1;
-    const lx = p.x + (dx / len) * 34, ly = p.y + (dy / len) * 30 + 5;
-    text(ctx, d.name, lx, ly, 16, d.lit ? '#5b3a1e' : '#3a3f4a', 'center');
+    const lx = p.x + (dx / len) * 46, ly = p.y + (dy / len) * 38 + 5;
+    text(ctx, d.name, lx, ly, 15, d.lit ? '#5b3a1e' : '#3a3f4a', 'center');
     if (!d.lit) text(ctx, 'DARK', p.x, p.y + 6, 13, '#fff', 'center');
   });
   LANDMARKS.forEach((l) => {
