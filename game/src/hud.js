@@ -22,57 +22,27 @@ function text(ctx, str, x, y, size, colour = '#fff7e0', align = 'left', weight =
   ctx.fillText(str, x, y);
 }
 
-// Cover HUD, hard cap five text blocks: (1) bell/loss banner, (2) priced
-// fork panel, (3) rival-loss stamp, (4) scale footer, (5) landmark tags.
-// Everything else lives in the small row. The scene owns the frame.
+// Cover HUD, hard cap THREE text blocks: (1) objective, (2) rival-loss
+// stamp, (3) scale footer. The priced fork is physical signposts in the
+// world (render3d), never cards — the scene owns the frame.
 export function drawCoverHud(ctx, state) {
   const fr = fractions(state);
-  // THREE text blocks only: objective, giant loss, fork+scale strip.
-  // Minimap is a graphic inset matching the causeway in view.
   panel(ctx, 14, 12, 560, 56, 'rgba(26,18,12,0.68)');
-  text(ctx, 'DELIVER THE BELL-CAKE \u00b7 640 m', 28, 39, 26, '#ffd166');
-  text(ctx, `SORN 1:37 BEHIND \u00b7 BELL ${fr.lit}/${fr.districts} LIT \u00b7 LANTERNS ${fr.charted}/${fr.landmarks}`, 28, 61, 16, '#fff7e0');
-  // Minimap inset: rings + converging causeway + canal, warden/bell dots.
-  panel(ctx, 892, 12, 118, 90, 'rgba(247,234,210,0.88)');
-  ctx.save(); ctx.beginPath(); ctx.roundRect(896, 16, 110, 82, 10); ctx.clip();
-  ctx.fillStyle = '#bcd8e8'; ctx.fillRect(896, 16, 110, 34);
-  ctx.fillStyle = '#a9c98e'; ctx.fillRect(896, 50, 110, 48);
-  // Rooftops below, bell tower upper-right: same diagonal as the view.
-  ctx.fillStyle = '#c96f4a'; ctx.beginPath(); ctx.moveTo(896, 98); ctx.lineTo(958, 98); ctx.lineTo(946, 74); ctx.lineTo(902, 70); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#4e7d8a'; ctx.beginPath(); ctx.moveTo(972, 98); ctx.lineTo(1006, 98); ctx.lineTo(1000, 76); ctx.lineTo(978, 74); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.moveTo(962, 58); ctx.lineTo(982, 58); ctx.lineTo(976, 30); ctx.lineTo(968, 30); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.moveTo(940, 84); ctx.quadraticCurveTo(956, 68, 970, 56); ctx.stroke();
-  ctx.strokeStyle = FORK[1].colour; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(946, 88); ctx.lineTo(968, 52); ctx.stroke();
-  ctx.strokeStyle = FORK[2].colour;
-  ctx.beginPath(); ctx.moveTo(934, 78); ctx.quadraticCurveTo(962, 86, 990, 80); ctx.stroke();
-  ctx.fillStyle = '#6a3fb5'; ctx.beginPath(); ctx.arc(934, 84, 5.5, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = '#0f6f6f'; ctx.beginPath(); ctx.arc(990, 84, 5, 0, 7); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(972, 36, 6, 0, 7); ctx.fill(); ctx.stroke();
-  ctx.restore();
-  // Giant loss over lower-right ground, clear of horizon/mid-ground.
+  text(ctx, 'DELIVER THE BELL-CAKE · 640 m', 28, 39, 26, '#ffd166');
+  text(ctx, `SORN 1:37 BEHIND · BELL AT ${WORLD.bellIn} · ${fr.lit}/${fr.districts} LIT`, 28, 61, 16, '#fff7e0');
+  // Rival-loss stamp lower-right over near grass, clear of fork signs.
   ctx.save();
-  ctx.translate(872, 526); ctx.rotate(-0.02);
+  ctx.translate(800, 528); ctx.rotate(-0.03);
   ctx.fillStyle = 'rgba(214,69,51,0.94)';
-  ctx.beginPath(); ctx.roundRect(-142, -22, 284, 44, 12); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-196, -32, 392, 62, 12); ctx.fill();
   ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3.5; ctx.stroke();
-  text(ctx, 'SORN \u221214 CONTRACTS', 0, -2, 24, '#ffffff', 'center');
-  text(ctx, `YOUR PULL DID IT \u00b7 YOU +${state.sornGap} m`, 0, 18, 15, '#ffe9b0', 'center');
+  text(ctx, 'SORN \u221214 CONTRACTS', 0, -2, 33, '#ffffff', 'center');
+  text(ctx, `YOUR PULL DID IT · YOU +${state.sornGap} m`, 0, 23, 16, '#ffe9b0', 'center');
   ctx.restore();
-  // One slim strip: priced fork tied to ground badges + scale footer.
-  panel(ctx, 10, 552, 1004, 78, 'rgba(26,18,12,0.82)');
-  const opts = ['1 ONE PULL \u00b7 2 COAL', '2 LONG STAIR \u00b7 FREE', '3 BRIBE \u00b7 5 COAL'];
-  const cons = ['7 LIT \u00b7 SORN \u221214', 'SORN ARRIVES FIRST', 'NOW \u00b7 DEPOSIT LOST'];
-  opts.forEach((o, i) => {
-    const x = 26 + i * 334;
-    ctx.fillStyle = FORK[i].colour;
-    ctx.beginPath(); ctx.arc(x + 12, 580, 11, 0, 7); ctx.fill();
-    text(ctx, o, x + 32, 578, 18, '#fff7e0');
-    text(ctx, cons[i], x + 32, 598, 14, '#ffd166');
-  });
-  text(ctx, footerLine(), W / 2, 622, 15, '#ffd166', 'center');
+  // Footer counts, once, one line, legible at 384px.
+  ctx.fillStyle = 'rgba(26,18,12,0.88)';
+  ctx.fillRect(0, H - 38, W, 38);
+  text(ctx, footerLine(), W / 2, H - 13, 17, '#ffd166', 'center');
 }
 
 // Full chart map + route planner proof.
@@ -289,19 +259,6 @@ export function drawTramHud(ctx, state) {
   panel(ctx, 700, 14, 306, 96);
   text(ctx, `COAL ${state.coal} · 17:12`, 716, 54, 24, '#ffd166');
   text(ctx, 'W/S drive · E step off', 716, 86, 20, '#9be7c4');
-  text(ctx, gapLabel(state), 512, 150, 26, '#2ec4b6', 'center');
-  ctx.fillStyle = 'rgba(26,18,12,0.88)'; ctx.fillRect(0, H - 38, W, 38);
-  text(ctx, footerLine(), W / 2, H - 13, 17, '#ffd166', 'center');
-}
-
-// Zipline traversal proof: mid-crossing over districts, Sorn lane right.
-export function drawTraversalHud(ctx, state) {
-  panel(ctx, 18, 14, 600, 96);
-  text(ctx, 'ZIPLINE THE BRIBE — 5 COAL, DEPOSIT LOST', 34, 54, 27, '#ffd166');
-  text(ctx, 'Roof to roof over 12 districts · Sorn lane right', 34, 86, 20);
-  panel(ctx, 700, 14, 306, 96);
-  text(ctx, `COAL ${state.coal} · 17:12 · 3 STOPS`, 716, 54, 23, '#ffd166');
-  text(ctx, '1 bridge · 2 stair · 3 zipline', 716, 86, 19, '#9be7c4');
   text(ctx, gapLabel(state), 512, 150, 26, '#2ec4b6', 'center');
   ctx.fillStyle = 'rgba(26,18,12,0.88)'; ctx.fillRect(0, H - 38, W, 38);
   text(ctx, footerLine(), W / 2, H - 13, 17, '#ffd166', 'center');

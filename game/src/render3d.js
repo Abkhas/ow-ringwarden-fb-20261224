@@ -11,7 +11,7 @@ export const W = 1024, H = 640;
 export function makeCamera(state) {
   return {
     x: state.cam.x, y: state.cam.y, z: state.cam.z,
-    yaw: state.cam.yaw || 0, f: 830, cx: W / 2, cy: 288,
+    yaw: state.cam.yaw || 0, f: 780, cx: W / 2, cy: 332,
   };
 }
 
@@ -33,6 +33,9 @@ function poly(ctx, pts, fill) {
 }
 
 function groundQuad(ctx, cam, x1, z1, x2, z2, fill) {
+  // Near-plane clip: ground running under the camera must fill the
+  // foreground, not vanish because one corner sits behind the lens.
+  z1 = Math.max(z1, cam.z + 10); z2 = Math.max(z2, cam.z + 10);
   const pts = [
     project(cam, x1, 0, z1), project(cam, x2, 0, z1),
     project(cam, x2, 0, z2), project(cam, x1, 0, z2),
@@ -362,11 +365,11 @@ export function drawWorld(ctx, state, city, t) {
   const cam = makeCamera(state);
   // Sky: saturated golden hour, deep blue overhead melting to gold at
   // the horizon so the scene never reads as flat vector fill.
-  const sky = ctx.createLinearGradient(0, 0, 0, 268);
+  const sky = ctx.createLinearGradient(0, 0, 0, 332);
   sky.addColorStop(0, '#2f6fb4'); sky.addColorStop(0.45, '#5fb2c9');
   sky.addColorStop(0.78, '#bfe3b0'); sky.addColorStop(0.93, '#ffe3a3');
   sky.addColorStop(1, '#ffc95e');
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 270);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 334);
   paintSky(ctx, W);
   // Sun high right, clear of the Windmill label, + layered ridges.
   ctx.fillStyle = 'rgba(255,243,196,0.35)';
@@ -385,9 +388,9 @@ export function drawWorld(ctx, state, city, t) {
     ctx.ellipse(cx0 - 40 * s, cy0 + 6 * s, 40 * s, 13 * s, 0, 0, 7);
     ctx.fill();
   }
-  ridge(ctx, 176, 'rgba(157,184,164,0.75)', 30, 3);
-  ridge(ctx, 198, 'rgba(127,163,131,0.9)', 24, 7);
-  ridge(ctx, 216, '#6f9a72', 16, 11);
+  ridge(ctx, 232, 'rgba(157,184,164,0.75)', 30, 3);
+  ridge(ctx, 256, 'rgba(127,163,131,0.9)', 24, 7);
+  ridge(ctx, 276, '#6f9a72', 16, 11);
   // Birds crossing the horizon, wings beating, motion streaks behind.
   ctx.strokeStyle = 'rgba(40,50,60,0.85)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
   for (let i = 0; i < 9; i++) {
@@ -402,9 +405,9 @@ export function drawWorld(ctx, state, city, t) {
     ctx.strokeStyle = 'rgba(40,50,60,0.85)';
   }
   // Ground: warm hinterland with ring bands.
-  const gnd = ctx.createLinearGradient(0, 234, 0, H);
+  const gnd = ctx.createLinearGradient(0, 298, 0, H);
   gnd.addColorStop(0, '#c9d68f'); gnd.addColorStop(0.4, '#a9bd6e'); gnd.addColorStop(1, '#7d9b4e');
-  ctx.fillStyle = gnd; ctx.fillRect(0, 234, W, H - 234);
+  ctx.fillStyle = gnd; ctx.fillRect(0, 298, W, H - 298);
   paintGround(ctx, W, H);
   [180, 430, 700, 1010].forEach((z, i) => {
     groundQuad(ctx, cam, -1600, z, 1600, z + 46, i % 2 ? 'rgba(232,201,140,0.55)' : 'rgba(120,160,190,0.4)');
@@ -429,18 +432,16 @@ export function drawWorld(ctx, state, city, t) {
 
   // The three priced routes drawn on the terrain, fork colours, converging
   // on the Festival Gate; route 1 is the opened lit road itself.
-  // Fork ribbons diverge from the cart in the near foreground: the
-  // decision is geography under the player's feet, not cards.
-  drawRoute(ctx, cam, [[-34, -90], [-20, 180], [-6, 480], [0, 770]], FORK[0].colour, 52, false, '1', [38, 190]);
-  drawRoute(ctx, cam, [[64, -70], [148, 170], [212, 420], [38, 770]], FORK[1].colour, 38, true, '2', [158, 150]);
-  drawRoute(ctx, cam, [[-150, -50], [-228, 210], [-196, 520], [-32, 770]], FORK[2].colour, 38, true, '3', [-214, 180]);
+  drawRoute(ctx, cam, [[-46, -40], [-30, 260], [-14, 560], [0, 770]], FORK[0].colour, 26, false, '1', [30, 430]);
+  drawRoute(ctx, cam, [[330, -30], [300, 280], [170, 540], [26, 770]], FORK[1].colour, 15, true, '2', [296, 255]);
+  drawRoute(ctx, cam, [[-380, -20], [-330, 300], [-180, 560], [-26, 770]], FORK[2].colour, 15, true, '3', [-218, 395]);
   // Sorn's dashed former route, dying in the sun at the right edge.
   drawRoute(ctx, cam, [[210, 60], [330, 340], [470, 620], [620, 860]], 'rgba(20,120,120,0.75)', 10, true);
   // The opened road surface runs into the near foreground, centreline
   // dashes shrinking with distance, so no empty grass band survives.
   groundQuad(ctx, cam, -52, -212, 52, 1000, '#e8cf9a');
-  groundQuad(ctx, cam, -52, -212, -44, 1000, '#ffb703');
-  groundQuad(ctx, cam, 44, -212, 52, 1000, '#ffb703');
+  groundQuad(ctx, cam, -52, -212, -47, 1000, '#c98f3a');
+  groundQuad(ctx, cam, 47, -212, 52, 1000, '#c98f3a');
   for (let z = -184; z < 940; z += 46) groundQuad(ctx, cam, -2.4, z, 2.4, z + 22, '#fff7e0');
   // Tram rails, same near-foreground run.
   groundQuad(ctx, cam, -34, -212, -30, 1000, '#6b5a44');
@@ -448,7 +449,7 @@ export function drawWorld(ctx, state, city, t) {
 
   // Canal water beside the road into the foreground, lamp posts and
   // festival banner poles lining the opened road toward the gate.
-  groundQuad(ctx, cam, 70, -196, 102, 900, 'rgba(43,120,150,0.92)');
+  groundQuad(ctx, cam, 70, -196, 102, 900, 'rgba(74,130,148,0.78)');
   groundQuad(ctx, cam, 76, -196, 83, 900, 'rgba(190,235,240,0.55)');
   groundQuad(ctx, cam, 92, -196, 99, 900, 'rgba(255,243,196,0.30)');
   // Sun glitter + a festival barge working the canal toward the gate.
@@ -571,15 +572,14 @@ export function drawWorld(ctx, state, city, t) {
   // City fabric, far to near.
   city.forEach((b) => building(ctx, cam, b));
   // Horizon haze band: air between viewer and gate.
-  const haze = ctx.createLinearGradient(0, 158, 0, 282);
+  const haze = ctx.createLinearGradient(0, 214, 0, 340);
   haze.addColorStop(0, 'rgba(255,227,163,0)');
   haze.addColorStop(0.55, 'rgba(255,227,163,0.34)');
   haze.addColorStop(1, 'rgba(255,227,163,0)');
-  ctx.fillStyle = haze; ctx.fillRect(0, 158, W, 124);
+  ctx.fillStyle = haze; ctx.fillRect(0, 214, W, 126);
   // Horizon landmark silhouettes with their distance labels restored:
   // Great Bell and the Windmill of Hours prove the world's scale.
   drawLandmarkSilhouettes(ctx, cam, state);
-  drawHorizonLabels(ctx, state);
   // No callout tags: landmark silhouettes + giant bell carry scale.
   // Festival Gate arch at the vanishing point.
   drawGate(ctx, cam, t);
@@ -675,11 +675,11 @@ export function drawWorld(ctx, state, city, t) {
     { armUp: true });
   // Our tram behind the Warden at an angle, front three-quarter to the
   // camera, wheels on the rails, driving for the Festival Gate.
-  const ourTram = tram(ctx, cam, -118, state.tramZ + 56, '#d64533', null);
+  const ourTram = tram(ctx, cam, -66, state.tramZ + 128, '#d64533', null);
   let warden = null;
   if (state.mode === 'TRAM') {
     // Riding the rear rail, scarf streaming in the slipstream.
-    warden = figure(ctx, cam, -128, state.tramZ + 86, 30, '#6a3fb5', '#f0c297',
+    warden = figure(ctx, cam, -28, state.tramZ + 30, 30, '#6a3fb5', '#f0c297',
       { baseY: 62, staff: true, sash: true, halo: true });
     if (warden) {
       ctx.fillStyle = '#e07a5f';
@@ -750,18 +750,40 @@ export function drawWorld(ctx, state, city, t) {
       ctx.beginPath(); ctx.arc(gx + 6, gy - s - 3, 3.4, 0, 7); ctx.fill();
     }
   }
-  // Fork badges last over terrain so road/canal never bury the decision.
-  [['1', 38, 190, FORK[0].colour], ['2', 158, 150, FORK[1].colour], ['3', -214, 180, FORK[2].colour]].forEach(([n, bx, bz, col]) => {
-    const bp = project(cam, bx, 0.4, bz);
-    if (!bp) return;
-    const br = Math.min(20, Math.max(11, 30 * bp.k));
+  // The priced fork as physical signposts planted where each route
+  // leaves the causeway: timber post, painted board, price + consequence
+  // lettered on the board. No cards, no bottom strip.
+  const signs = [
+    ['1 ONE PULL · 2 COAL', '7 LIT · SORN \u221214', 108, 345, FORK[0].colour, -0.02, 0],
+    ['2 LONG STAIR · FREE', 'SORN ARRIVES FIRST', 305, 475, FORK[1].colour, 0.03, -20],
+    ['3 BRIBE · 5 COAL', 'NOW · DEPOSIT LOST', -195, 215, FORK[2].colour, -0.04, 30],
+  ];
+  signs.forEach(([line1, line2, sx, sz, col, tilt, lift]) => {
+    const base = project(cam, sx, 0, sz);
+    if (!base) return;
+    const bw = Math.max(168, Math.min(232, 118 * base.k)), bh = bw * 0.3;
+    const by = base.y - 62 * base.k - bh + lift;
+    ctx.fillStyle = 'rgba(60,42,18,0.35)';
+    ctx.beginPath(); ctx.ellipse(base.x + 14, base.y + 4, 54, 9, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#5b3a1e'; ctx.lineWidth = 11; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(base.x, by + bh - 4); ctx.stroke();
+    ctx.save();
+    ctx.translate(base.x, by + bh / 2); ctx.rotate(tilt);
+    ctx.fillStyle = '#7a5230';
+    ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 8); ctx.fill();
+    ctx.fillStyle = 'rgba(38,24,12,0.88)';
+    ctx.beginPath(); ctx.roundRect(-bw / 2 + 5, -bh / 2 + 5, bw - 10, bh - 10, 6); ctx.fill();
+    const br = bw * 0.068, tx = -bw / 2 + br * 2 + 10;
     ctx.fillStyle = col;
-    ctx.beginPath(); ctx.arc(bp.x, bp.y - 12, br, 0, 7); ctx.fill();
-    ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3.5; ctx.stroke();
-    ctx.fillStyle = '#241708';
-    ctx.font = `bold ${br * 1.15}px system-ui, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.fillText(n, bp.x, bp.y - 12 + br * 0.42);
+    ctx.beginPath(); ctx.arc(-bw / 2 + br + 8, 0, br, 0, 7); ctx.fill();
+    ctx.fillStyle = '#241708'; ctx.font = `bold ${br * 1.15}px system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.fillText(line1[0], -bw / 2 + br + 8, br * 0.42);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#fff7e0';
+    ctx.font = `bold ${bw * 0.078}px system-ui, sans-serif`;
+    ctx.fillText(line1.slice(2), tx, -bh * 0.08);
+    ctx.fillStyle = '#ffd166'; ctx.font = `bold ${bw * 0.07}px system-ui, sans-serif`;
+    ctx.fillText(line2, tx, bh * 0.3);
+    ctx.restore();
   });
   paintFinish(ctx, W, H);
   const vig = ctx.createRadialGradient(W * 0.52, H * 0.44, H * 0.42, W * 0.52, H * 0.44, H * 0.98);
@@ -774,9 +796,10 @@ export function drawWorld(ctx, state, city, t) {
 // The foreground Warden: back three-quarter, leaning into the tow rope,
 // scarf streaming behind him, dust at his boots. Screen-anchored like a
 // third-person avatar so he owns the foreground at any shrink while the
-// tram, gate and horizon stream behind him. Height ~28% of the frame.
+// tram, gate and horizon stream behind him. Back large in the near
+// foreground, feet at the frame bottom: walk-in third-person grammar.
 function drawHeroWarden(ctx, cam, state, t) {
-  const feetX = 232, feetY = 536 + Math.sin(t * 7) * 2, h = 202;
+  const feetX = 258, feetY = 608 + Math.sin(t * 7) * 2, h = 184;
   const hipY = feetY - h * 0.46, shY = feetY - h * 0.78;
   const headX = feetX + 16, headY = feetY - h * 0.93;
   // Long afternoon shadow raking away from the sun, lower-left.
@@ -807,7 +830,7 @@ function drawHeroWarden(ctx, cam, state, t) {
   }
   // Tow rope, taut from his hands to the tram behind him.
   const handX = feetX + 58, handY = feetY - h * 0.52;
-  const anchor = project(cam, -88, 18, state.tramZ + 150) || { x: 368, y: 288 };
+  const anchor = project(cam, -44, 18, state.tramZ + 196) || { x: 368, y: 288 };
   ctx.strokeStyle = '#8a6a3e'; ctx.lineWidth = 9;
   ctx.beginPath(); ctx.moveTo(handX, handY + 2);
   ctx.quadraticCurveTo((handX + anchor.x) / 2, (handY + anchor.y) / 2 + 9, anchor.x, anchor.y + 2);
@@ -824,6 +847,9 @@ function drawHeroWarden(ctx, cam, state, t) {
     const ry = handY + (anchor.y - handY) * tt + Math.sin(tt * Math.PI) * 7;
     ctx.beginPath(); ctx.moveTo(rx - 3, ry + 3); ctx.lineTo(rx + 3, ry - 3); ctx.stroke();
   }
+  // Body scaled up around the feet: back owns the near foreground.
+  ctx.save();
+  ctx.translate(feetX, feetY); ctx.scale(1.52, 1.52); ctx.translate(-feetX, -feetY);
   // Legs mid-stride: front leg driving forward, back leg trailing.
   ctx.strokeStyle = '#3d3350'; ctx.lineWidth = 17;
   ctx.beginPath(); ctx.moveTo(feetX + 4, hipY);
@@ -881,8 +907,8 @@ function drawHeroWarden(ctx, cam, state, t) {
   ctx.fillStyle = '#e07a5f';
   ctx.beginPath();
   ctx.moveTo(headX - 12, headY + 24);
-  ctx.quadraticCurveTo(headX - 64, headY + 20 + wave, headX - 116, headY + 40 + wave * 1.4);
-  ctx.quadraticCurveTo(headX - 66, headY + 40 + wave, headX - 14, headY + 38);
+  ctx.quadraticCurveTo(headX - 52, headY + 34 + wave, headX - 88, headY + 62 + wave * 1.4);
+  ctx.quadraticCurveTo(headX - 54, headY + 52 + wave, headX - 14, headY + 38);
   ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#c95f45';
   ctx.beginPath();
@@ -896,10 +922,12 @@ function drawHeroWarden(ctx, cam, state, t) {
   ctx.beginPath(); ctx.arc(headX - 6, headY + 2, 24, 0, 7); ctx.stroke();
   ctx.fillStyle = '#59339e';
   ctx.beginPath(); ctx.arc(headX, headY + 8, 25, 0, 7); ctx.fill();
-  ctx.fillStyle = '#f0c297';
-  ctx.beginPath(); ctx.arc(headX + 13, headY + 12, 14, -0.9, 1.5); ctx.fill();
-  ctx.fillStyle = '#3a2415';
-  ctx.beginPath(); ctx.arc(headX + 8, headY - 2, 13, Math.PI * 0.9, Math.PI * 1.9); ctx.fill();
+  // Hood back to camera: sun-side rim plane only, no face — we walk
+  // behind him toward the bell.
+  ctx.fillStyle = '#7a52c4';
+  ctx.beginPath(); ctx.arc(headX + 9, headY + 10, 17, -0.9, 1.5); ctx.fill();
+  ctx.fillStyle = '#4a2a86';
+  ctx.beginPath(); ctx.arc(headX - 10, headY + 14, 15, Math.PI * 0.55, Math.PI * 1.45); ctx.fill();
   ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3.5;
   ctx.beginPath(); ctx.arc(headX, headY + 8, 25, -0.7, 0.9); ctx.stroke();
   // The bell-cake delivery crate strapped on his back: white iced box,
@@ -917,7 +945,8 @@ function drawHeroWarden(ctx, cam, state, t) {
   // Scarf knot at the throat.
   ctx.fillStyle = '#e07a5f';
   ctx.beginPath(); ctx.ellipse(headX + 2, headY + 32, 17, 10, 0.2, 0, 7); ctx.fill();
-  return { x: feetX, y: headY, hpx: h, baseY: feetY };
+  ctx.restore();
+  return { x: feetX, y: feetY - h * 1.52, hpx: h * 1.52, baseY: feetY };
 }
 
 function ridge(ctx, baseY, colour, amp, phase) {

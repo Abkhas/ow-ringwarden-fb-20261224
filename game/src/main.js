@@ -5,9 +5,8 @@
 import { DISTRICTS, LANDMARKS } from './data.js';
 import { applyFork } from './rings.js';
 import { chartNearby } from './tasks.js';
-import { W, H, buildCity } from './render3d.js';
-import { drawHighWorld } from './highwarden.js';
-import { drawCoverHud, drawChart, drawGrade, drawTraversalHud, drawMutationHud } from './hud.js';
+import { W, H, buildCity, drawWorld } from './render3d.js';
+import { drawCoverHud, drawChart, drawGrade, drawTramHud, drawMutationHud } from './hud.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -16,10 +15,10 @@ export function newState() {
   return {
     districts: DISTRICTS.map((d) => ({ ...d })),
     player: { x: -18, z: 8 },
-    // Chase camera offset to the canal side and low, so the tram shows
-    // its front three-quarter, the Warden owns the foreground and the
-    // horizon landmarks stay in frame over his shoulder.
-    cam: { x: 14, y: 58, z: -272, yaw: 0.0 },
+    // Walk-in third-person ground camera: just behind and beside the
+    // Warden at head height, horizon mid-frame, causeway and bell ahead
+    // over his shoulder — a world you cross, not a side-view tableau.
+    cam: { x: 40, y: 26, z: -260, yaw: 0.0 },
     tramZ: 30,
     coal: 14,
     oil: 62,
@@ -35,8 +34,6 @@ export function newState() {
     arrivedBend: false,
     horizonLabels: [],
     message: '',
-    lanterns: 31,
-    crossing: 0,
   };
 }
 
@@ -48,10 +45,14 @@ let dragging = false, lastX = 0;
 const shot = new URLSearchParams(location.search).get('shot');
 // The foreground Warden hauls the tram in the world view; the mutation
 // proof keeps its junction inset clear and the tram proof rides aboard.
-state.hero = true;
+state.hero = shot !== 'mutation' && shot !== 'tram';
 if (shot === 'chart') state.view = 'chart';
 if (shot === 'grade') state.view = 'grade';
-if (shot === 'tram') { state.mode = 'ZIPLINE'; state.crossing = 3; }
+if (shot === 'tram') {
+  state.mode = 'TRAM'; state.tramZ = 40;
+  state.player = { x: -8, z: 52 };
+  state.cam = { x: 30, y: 17, z: -150, yaw: 0.0 };
+}
 
 addEventListener('keydown', (e) => {
   keys.add(e.key.toLowerCase());
@@ -71,11 +72,6 @@ addEventListener('pointermove', (e) => {
 
 // E boards the tram (or steps off); near Bramm it opens his dialogue line.
 function boardOrTalk() {
-  if (state.lanterns < 48 && state.mode === 'FOOT') {
-    state.lanterns += 1;
-    state.message = `Lantern lit on the roof — ${state.lanterns}/48 found.`;
-    return;
-  }
   if (state.mode === 'TRAM') {
     state.mode = 'FOOT';
     state.message = 'You step off at the ring bridge.';
@@ -91,8 +87,6 @@ function boardOrTalk() {
 // contracts and the Sorn gap all move, permanently.
 function chooseFork(n) {
   state.message = applyFork(state, n);
-  state.crossing = n;
-  state.mode = n === 1 ? 'BRIDGE' : n === 2 ? 'STAIR' : 'ZIPLINE';
 }
 
 function step(dt) {
@@ -101,11 +95,7 @@ function step(dt) {
     state.bellSec = Math.max(0, state.bellSec - dt);
     if (state.bellSec === 0) state.view = 'grade';
   }
-  const speed = state.mode === 'TRAM' ? 90 : state.mode === 'ZIPLINE' ? 120 : 42;
-  if (['BRIDGE', 'STAIR', 'ZIPLINE'].includes(state.mode)) {
-    state.player.z += speed * dt;
-    if (state.player.z > 640) { state.mode = 'FOOT'; state.message = 'Bell tower roof reached — deliver the bell-cake.'; }
-  }
+  const speed = state.mode === 'TRAM' ? 90 : 42;
   if (keys.has('w')) {
     if (state.mode === 'TRAM') state.tramZ += speed * dt;
     else state.player.z += speed * dt;
@@ -138,12 +128,12 @@ function step(dt) {
     state.player.z = state.tramZ + 8;
   }
   if (!shot) {
-    // Chase camera offset to the canal side, so the tram rides lower-left
-    // and the road, gate and rival stay in frame while driving.
+    // Ground-level follow camera behind the Warden's shoulder: road,
+    // fork signs, rival and bell stay ahead while walking or driving.
     const focusZ = state.mode === 'TRAM' ? state.tramZ : state.player.z;
-    state.cam.z += ((focusZ - 225) - state.cam.z) * Math.min(1, dt * 2);
-    state.cam.x += ((state.player.x + 26) - state.cam.x) * Math.min(1, dt * 2);
-    state.cam.y += (58 - state.cam.y) * Math.min(1, dt * 2);
+    state.cam.z += ((focusZ - 268) - state.cam.z) * Math.min(1, dt * 2);
+    state.cam.x += ((state.player.x + 58) - state.cam.x) * Math.min(1, dt * 2);
+    state.cam.y += (26 - state.cam.y) * Math.min(1, dt * 2);
   }
 }
 
@@ -156,11 +146,9 @@ function frame(now) {
   if (state.view === 'chart') drawChart(ctx, state);
   else if (state.view === 'grade') drawGrade(ctx, state);
   else {
-    const variant = shot === 'mutation' ? 'mutation'
-      : (shot === 'tram' || state.mode === 'ZIPLINE') ? 'zipline' : 'cover';
-    drawHighWorld(ctx, state, t, variant);
+    drawWorld(ctx, state, city, t);
     if (shot === 'mutation') drawMutationHud(ctx, state);
-    else if (variant === 'zipline') drawTraversalHud(ctx, state);
+    else if (state.mode === 'TRAM' && shot === 'tram') drawTramHud(ctx, state);
     else drawCoverHud(ctx, state);
     if (state.message) {
       ctx.font = 'bold 20px system-ui, sans-serif';
