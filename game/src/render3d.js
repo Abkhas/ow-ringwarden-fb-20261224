@@ -245,6 +245,40 @@ export function drawWorld(ctx, state, city, t) {
   groundQuad(ctx, cam, -34, -60, -30, 1000, '#6b5a44');
   groundQuad(ctx, cam, -8, -60, -4, 1000, '#6b5a44');
 
+  // Canal water beside the road, lamp posts and festival banner poles
+  // lining the opened road toward the gate.
+  groundQuad(ctx, cam, 66, -40, 92, 980, 'rgba(78,154,168,0.85)');
+  groundQuad(ctx, cam, 72, -40, 78, 980, 'rgba(190,235,240,0.7)');
+  for (let z = 60; z < 900; z += 110) {
+    [-58, 58].forEach((x, side) => {
+      const base = project(cam, x, 0, z);
+      const top = project(cam, x, 34, z);
+      if (!base || !top) return;
+      ctx.strokeStyle = '#5b4632'; ctx.lineWidth = Math.max(1.5, 3 * base.k);
+      ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y); ctx.stroke();
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath(); ctx.arc(top.x, top.y, Math.max(2.5, 7 * base.k), 0, 7); ctx.fill();
+      ctx.fillStyle = ['#d64533', '#ffb703', '#2ec4b6'][(z / 110 + side) % 3 | 0];
+      ctx.beginPath();
+      ctx.moveTo(top.x, top.y + 4);
+      ctx.lineTo(top.x + (side ? -1 : 1) * Math.max(8, 30 * base.k), top.y + 10);
+      ctx.lineTo(top.x, top.y + Math.max(10, 34 * base.k));
+      ctx.closePath(); ctx.fill();
+    });
+  }
+  // Orchard trees in the hinterland.
+  for (let i = 0; i < 42; i++) {
+    const x = (i % 2 ? 1 : -1) * (150 + (i * 67) % 520);
+    const z = 160 + (i * 89) % 820;
+    const base = project(cam, x, 0, z);
+    const top = project(cam, x, 30, z);
+    if (!base || !top) continue;
+    ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = Math.max(1.5, 4 * base.k);
+    ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y); ctx.stroke();
+    ctx.fillStyle = i % 3 ? '#6fae4e' : '#95b84a';
+    ctx.beginPath(); ctx.arc(top.x, top.y, Math.max(4, 26 * base.k), 0, 7); ctx.fill();
+  }
+
   // City fabric, far to near.
   city.forEach((b) => building(ctx, cam, b));
   // Horizon landmark silhouettes.
