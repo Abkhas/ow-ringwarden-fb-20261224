@@ -184,6 +184,23 @@ export function drawGrade(ctx, state) {
   const grad = ctx.createLinearGradient(0, 0, 0, H);
   grad.addColorStop(0, '#2b3a55'); grad.addColorStop(0.7, '#7a4a63'); grad.addColorStop(1, '#e8a13c');
   ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  // The great ring + gate silhouette against the dusk, left of the panel.
+  ctx.strokeStyle = 'rgba(242,193,78,0.9)';
+  ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.arc(104, 250, 74, 0, 7); ctx.stroke();
+  ctx.fillStyle = '#241a30';
+  ctx.fillRect(52, 300, 22, 262);
+  ctx.fillRect(134, 300, 22, 262);
+  ctx.fillStyle = '#f2c14e';
+  ctx.beginPath();
+  ctx.moveTo(44, 312);
+  ctx.quadraticCurveTo(104, 262, 164, 312);
+  ctx.lineTo(164, 332);
+  ctx.quadraticCurveTo(104, 288, 44, 332);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(242,193,78,0.55)';
+  ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.arc(924, 270, 60, 0, 7); ctx.stroke();
   // Lit city silhouette along the bottom.
   for (let i = 0; i < 26; i++) {
     const bw = 30 + ((i * 47) % 46), bh = 70 + ((i * 83) % 170);
