@@ -329,7 +329,7 @@ export function drawWorld(ctx, state, city, t) {
   const cam = makeCamera(state);
   // Sky: golden hour, bright at the horizon.
   const sky = ctx.createLinearGradient(0, 0, 0, 300);
-  sky.addColorStop(0, '#7ec8e3'); sky.addColorStop(0.55, '#cdeac0');
+  sky.addColorStop(0, '#4a90c4'); sky.addColorStop(0.55, '#a8d8c8');
   sky.addColorStop(0.85, '#ffe3a3'); sky.addColorStop(1, '#ffd166');
   ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 302);
   // Sun + layered ridges.
@@ -593,27 +593,6 @@ export function drawWorld(ctx, state, city, t) {
       ctx.closePath(); ctx.fill();
     }
   }
-  // District signposts along the causeway, names and distances pulling
-  // the eye forward ring by ring.
-  const signs = [
-    { x: -196, z: 430, label: 'THEATRE BEND 640 m', colour: '#ffb703' },
-    { x: 258, z: 580, label: 'CANAL MOUTH 880 m', colour: '#2ec4b6' },
-  ];
-  signs.forEach((s) => {
-    const base = project(cam, s.x, 0, s.z);
-    const top = project(cam, s.x, 34, s.z);
-    if (!base || !top) return;
-    ctx.strokeStyle = '#5b4632';
-    ctx.lineWidth = Math.max(2, 4.5 * base.k);
-    ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y); ctx.stroke();
-    ctx.font = `bold ${Math.max(11, Math.min(19, 11 * base.k))}px system-ui, sans-serif`;
-    const w = ctx.measureText(s.label).width + 18;
-    ctx.fillStyle = s.colour;
-    ctx.beginPath(); ctx.roundRect(top.x - w / 2, top.y - 26, w, 27, 6); ctx.fill();
-    ctx.strokeStyle = '#5b4632'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#241708'; ctx.textAlign = 'center';
-    ctx.fillText(s.label, top.x, top.y - 7);
-  });
   // Sorn's crew defecting across the fields to the opened road.
   for (let i = 0; i < 6; i++) {
     figure(ctx, cam, 210 - i * 26, 250 + i * 38, 18, '#2e8b8b', '#d9a066');
@@ -633,7 +612,7 @@ export function drawWorld(ctx, state, city, t) {
   // Festival Gate, the Warden aboard at the rear rail with his staff.
   // The drive label sits clear above the roof; WARDEN tags the figure.
   const ourTram = tram(ctx, cam, -18, state.tramZ, '#d64533', 'YOU DRIVE');
-  const warden = figure(ctx, cam, -46, state.tramZ + 8, 38, '#6a3fb5', '#f0c297',
+  const warden = figure(ctx, cam, -34, state.tramZ + 26, 30, '#6a3fb5', '#f0c297',
     { baseY: 62, staff: true, sash: true, halo: true });
   if (warden) {
     // Scarf streaming in the slipstream: speed you can see.
@@ -651,7 +630,7 @@ export function drawWorld(ctx, state, city, t) {
   // Foreground framing cropped by the frame edges: a near orchard tree
   // left and festival lantern pole right. Cropped near objects are the
   // cheapest true-depth cue a painter renderer has.
-  const ftBase = project(cam, -196, 0, -6), ftTop = project(cam, -196, 96, -6);
+  const ftBase = project(cam, -272, 0, 26), ftTop = project(cam, -272, 104, 26);
   if (ftBase && ftTop) {
     ctx.strokeStyle = '#4a3421';
     ctx.lineWidth = Math.max(6, 13 * ftBase.k);
@@ -674,7 +653,7 @@ export function drawWorld(ctx, state, city, t) {
       ctx.fill();
     }
   }
-  const lpBase = project(cam, 252, 0, 6), lpTop = project(cam, 252, 92, 6);
+  const lpBase = project(cam, 316, 0, 44), lpTop = project(cam, 316, 96, 44);
   if (lpBase && lpTop) {
     ctx.strokeStyle = '#3d2c1c';
     ctx.lineWidth = Math.max(5, 9 * lpBase.k);
@@ -798,8 +777,8 @@ function drawLandmarkSilhouettes(ctx, cam, state) {
 // horizon, over a third of the frame tall, banners streaming. This is
 // the shape that must survive the shrink to 384px wide.
 function drawGate(ctx, cam, t) {
-  const l = project(cam, -96, 0, 770), r = project(cam, 96, 0, 770);
-  const lt = project(cam, -96, 288, 770), rt = project(cam, 96, 288, 770);
+  const l = project(cam, -104, 0, 860), r = project(cam, 104, 0, 860);
+  const lt = project(cam, -104, 252, 860), rt = project(cam, 104, 252, 860);
   if (!l || !r || !lt || !rt) return;
   const cx = (l.x + r.x) / 2, topY = lt.y - 44;
   // The great ring itself, standing on the arch, slowly turning.
