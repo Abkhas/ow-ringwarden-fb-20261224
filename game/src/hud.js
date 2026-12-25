@@ -27,7 +27,7 @@ export function drawCoverHud(ctx, state) {
   // Block 1: countdown + loss + cascade + modes, two lines only.
   panel(ctx, 14, 12, 548, 88);
   text(ctx, `${WORLD.bellIn} TO THE BELL — 3 DISTRICTS DARK`, 30, 50, 30, '#ffd166');
-  text(ctx, `${fr.lit}/${fr.districts} lit · ONE PULL LIT 7 · ${MODES.join(' · ')}`,
+  text(ctx, `${fr.lit}/${fr.districts} lit · ONE PULL LIT 7 · FESTIVAL GATE 770 m`,
     30, 82, 19, '#9be7c4');
 
   // Block 5: four landmark tags with live distances, spaced so none
@@ -41,8 +41,8 @@ export function drawCoverHud(ctx, state) {
     panel(ctx, x, l.y - 22, w, 29, 'rgba(26,18,12,0.72)');
     text(ctx, label, x + w / 2, l.y - 2, 18, '#fff7e0', 'center');
   });
-  panel(ctx, 688, 118, 212, 31, 'rgba(26,18,12,0.72)');
-  text(ctx, 'Festival Gate 770 m', 794, 140, 18, '#ffd166', 'center');
+  // (Festival Gate name+distance rides in the banner, block 1, so its
+  // ring silhouette stays unobstructed.)
 
   // Block 3: the caused-loss stamp, giant enough to read at 192px wide,
   // grounded across the road the tram is driving.
@@ -67,7 +67,7 @@ export function drawCoverHud(ctx, state) {
     text(ctx, `${f.name} — ${f.price}`, 68, y, 21, f.colour);
     text(ctx, f.consequence, 68, y + 20, 15.5, '#fff7e0', 'left', '600');
   });
-  text(ctx, 'WASD drive · E board · 1·2·3 fork · M chart', 24, 580, 15, '#cbb98f', 'left', '600');
+  text(ctx, `${MODES.join(' · ')} · WASD drive · 1·2·3 fork · M chart`, 24, 580, 15, '#cbb98f', 'left', '600');
 
   // Block 4: footer counts, once, one line, legible at 384px.
   ctx.fillStyle = 'rgba(26,18,12,0.88)';

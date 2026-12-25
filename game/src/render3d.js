@@ -245,7 +245,7 @@ function tram(ctx, cam, x, z, colour, label, board = 'THEATRE BEND') {
   ctx.fillStyle = '#2b2118';
   [0.12, 0.5, 0.88].forEach((t) => {
     const p = lerpP(c[0], c[3], t);
-    ctx.beginPath(); ctx.arc(p.x, p.y + 5, Math.min(17, Math.max(5, 15 * c[0].k)), 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x, p.y + 5, Math.min(13, Math.max(5, 12 * c[0].k)), 0, 7); ctx.fill();
     ctx.fillStyle = '#8a6a44';
     ctx.beginPath(); ctx.arc(p.x, p.y + 5, Math.min(7, Math.max(2, 6 * c[0].k)), 0, 7); ctx.fill();
     ctx.fillStyle = '#2b2118';
@@ -256,13 +256,20 @@ function tram(ctx, cam, x, z, colour, label, board = 'THEATRE BEND') {
   ctx.moveTo(roof.x - 16, roof.y); ctx.lineTo(roof.x, roof.y - 26); ctx.lineTo(roof.x + 16, roof.y);
   ctx.stroke();
   if (label) {
-    ctx.font = `bold ${Math.max(15, Math.min(25, 8.5 * c[0].k))}px system-ui, sans-serif`;
+    // Painted along the tram's side, following its perspective slope, so
+    // it never collides with figure labels above the roof.
+    const a = lerpP(c[1], c[2], 0.18), b = lerpP(c[1], c[2], 0.92);
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - (c[1].y - c[5].y) * 0.22 };
+    ctx.save();
+    ctx.translate(mid.x, mid.y);
+    ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+    ctx.font = `bold ${Math.max(13, Math.min(23, 7.5 * c[0].k))}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(30,20,10,0.8)';
-    const mid = lerpP(c[4], c[7], 0.58);
-    ctx.fillText(label, mid.x + 2, mid.y - 40);
+    ctx.fillStyle = 'rgba(30,20,10,0.65)';
+    ctx.fillText(label, 2, 2);
     ctx.fillStyle = '#fff7e0';
-    ctx.fillText(label, mid.x, mid.y - 42);
+    ctx.fillText(label, 0, 0);
+    ctx.restore();
   }
   return c;
 }
@@ -321,7 +328,7 @@ export function drawWorld(ctx, state, city, t) {
   // on the Festival Gate; route 1 is the opened lit road itself.
   drawRoute(ctx, cam, [[-46, -40], [-30, 260], [-14, 560], [0, 770]], FORK[0].colour, 26, false, '1', [30, 430]);
   drawRoute(ctx, cam, [[330, -30], [300, 280], [170, 540], [26, 770]], FORK[1].colour, 15, true, '2', [296, 255]);
-  drawRoute(ctx, cam, [[-380, -20], [-330, 300], [-180, 560], [-26, 770]], FORK[2].colour, 15, true, '3', [-262, 330]);
+  drawRoute(ctx, cam, [[-380, -20], [-330, 300], [-180, 560], [-26, 770]], FORK[2].colour, 15, true, '3', [-218, 395]);
   // Sorn's dashed former route, dying in the sun at the right edge.
   drawRoute(ctx, cam, [[210, 60], [330, 340], [470, 620], [620, 860]], 'rgba(20,120,120,0.75)', 10, true);
   // The opened road surface with centreline dashes shrinking with distance.
@@ -415,14 +422,14 @@ export function drawWorld(ctx, state, city, t) {
   }
   // Sorn's teal tram on his parallel route, Sorn himself aboard and
   // already behind: the rival is a driven vehicle in the scene, not a tag.
-  const sornTramZ = 330 + Math.sin(t * 0.7) * 6;
-  tram(ctx, cam, 222, sornTramZ, '#178582', 'SORN', 'TOLLGATE');
-  const sorn = figure(ctx, cam, 222, sornTramZ + 14, 24, '#0f6f6f', '#d9a066',
+  const sornTramZ = 238 + Math.sin(t * 0.7) * 6;
+  tram(ctx, cam, 208, sornTramZ, '#178582', 'SORN', 'TOLLGATE');
+  const sorn = figure(ctx, cam, 208, sornTramZ + 14, 24, '#0f6f6f', '#d9a066',
     { baseY: 34, armUp: true });
-  drawDroppedFlag(ctx, cam, 160, 228);
+  drawDroppedFlag(ctx, cam, 152, 196);
   // Bramm the gatekeeper on his roadside platform, waving our tram
   // through the ring gate he keeps: second acting character, in-world.
-  const bramm = figure(ctx, cam, 56, 176, 26, '#8c4a2f', '#f0c297',
+  const bramm = figure(ctx, cam, 54, 122, 27, '#8c4a2f', '#f0c297',
     { armUp: true, label: 'BRAMM' });
   // Our tram, the cover hero: fills the lower third, driving toward the
   // Festival Gate, the Warden aboard at the rear rail with his staff.
