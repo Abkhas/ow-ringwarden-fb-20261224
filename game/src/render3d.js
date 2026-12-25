@@ -205,7 +205,7 @@ function figure(ctx, cam, x, z, height, cloak, skin, opts = {}) {
 // A tram: long body, roof, lit windows, wheels, pantograph, dust at speed.
 // Sized as a cover hero: the rear face and side fill the lower third when
 // the camera rides behind it, headlamp beam reaching for the gate.
-function tram(ctx, cam, x, z, colour, label, board = 'THEATRE BEND') {
+function tram(ctx, cam, x, z, colour, label, board = '') {
   const L = 168, Wd = 54, Ht = 66;
   const c = [
     project(cam, x - Wd / 2, 6, z), project(cam, x + Wd / 2, 6, z),
@@ -421,7 +421,7 @@ export function drawWorld(ctx, state, city, t) {
     [-420, 40, -90, 230, 'rgba(169,201,110,0.85)'], [150, 30, 470, 200, 'rgba(244,214,141,0.8)'],
   ];
   parcels.forEach(([x1, z1, x2, z2, fill]) => groundQuad(ctx, cam, x1, z1, x2, z2, fill));
-  for (let i = 0; i < 130; i++) {
+  for (let i = 0; i < 56; i++) {
     const x = (i % 2 ? 1 : -1) * (85 + (i * 53) % 420);
     const z = -30 + (i * 37) % 520;
     const p = project(cam, x, 0.5, z);
@@ -446,42 +446,6 @@ export function drawWorld(ctx, state, city, t) {
   // Tram rails, same near-foreground run.
   groundQuad(ctx, cam, -34, -212, -30, 1000, '#6b5a44');
   groundQuad(ctx, cam, -8, -212, -4, 1000, '#6b5a44');
-  // Polish10 depth: wheel ruts + cobble arcs converging to the gate,
-  // cloud shadows raking the fields, receding fence rails both verges.
-  [-38, 38].forEach((x) => groundQuad(ctx, cam, x - 2, -212, x + 2, 1000, 'rgba(120,86,44,0.55)'));
-  for (let z = -160; z < 940; z += 58) {
-    const a = project(cam, -50, 0.4, z), b = project(cam, 50, 0.4, z);
-    if (!a || !b) continue;
-    ctx.strokeStyle = 'rgba(146,108,58,0.32)';
-    ctx.lineWidth = Math.max(1, 3.2 * a.k);
-    ctx.beginPath(); ctx.moveTo(a.x, a.y);
-    ctx.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 + 7 * a.k, b.x, b.y); ctx.stroke();
-  }
-  [[-520, 260, 300], [420, 420, 380], [-260, 640, 260], [640, 140, 300]].forEach(([x, z, r]) => {
-    const p = project(cam, x, 0.4, z);
-    if (!p) return;
-    ctx.fillStyle = 'rgba(70,90,60,0.20)';
-    ctx.beginPath(); ctx.ellipse(p.x, p.y, r * p.k, r * 0.16 * p.k, -0.08, 0, 7); ctx.fill();
-  });
-  [-64, 118].forEach((x) => {
-    let prev = null;
-    for (let z = -120; z <= 920; z += 86) {
-      const base = project(cam, x, 0, z), top = project(cam, x, 20, z);
-      if (!base || !top) { prev = null; continue; }
-      if (prev) {
-        ctx.strokeStyle = 'rgba(91,58,30,0.85)';
-        ctx.lineWidth = Math.max(1, 3.4 * base.k);
-        ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(top.x, top.y + (base.y - top.y) * 0.25); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(prev.x, prev.y + (prev.by - prev.y) * 0.45);
-        ctx.lineTo(top.x, top.y + (base.y - top.y) * 0.62); ctx.stroke();
-      }
-      ctx.strokeStyle = '#5b3a1e'; ctx.lineWidth = Math.max(1.4, 5 * base.k);
-      ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y); ctx.stroke();
-      ctx.fillStyle = 'rgba(60,42,18,0.35)';
-      ctx.beginPath(); ctx.ellipse(base.x - 16 * base.k, base.y + 2, 20 * base.k, 3.4 * base.k, 0, 0, 7); ctx.fill();
-      prev = { x: top.x, y: top.y + (base.y - top.y) * 0.25, by: base.y };
-    }
-  });
 
   // Canal water beside the road into the foreground, lamp posts and
   // festival banner poles lining the opened road toward the gate.
@@ -516,9 +480,9 @@ export function drawWorld(ctx, state, city, t) {
       ctx.closePath(); ctx.fill();
     });
   }
-  // Festival bunting strung across the causeway, sagging between poles,
-  // shrinking toward the gate: the road itself is dressed for the bell.
-  for (let z = 445; z < 780; z += 165) {
+  // Polish11 declutter: bunting across the causeway removed — the open
+  // road to the gate is the distance cue, not dressed clutter over it.
+  for (let z = 445; z < 445; z += 165) {
     const l = project(cam, -58, 36, z);
     const r = project(cam, 58, 36, z);
     if (!l || !r) continue;
@@ -544,7 +508,7 @@ export function drawWorld(ctx, state, city, t) {
   }
   // Orchard trees: big layered canopies in the near fields, rows shrinking
   // to the horizon so the terrain reads alive at any shrink.
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < 40; i++) {
     const x = (i % 2 ? 1 : -1) * (150 + (i * 67) % 560);
     const z = 90 + (i * 89) % 780;
     if (x > 55 && x < 145) continue; // keep the canal clear
@@ -608,13 +572,11 @@ export function drawWorld(ctx, state, city, t) {
   // City fabric, far to near.
   city.forEach((b) => building(ctx, cam, b));
   // Horizon haze band: air between viewer and gate.
-  const haze = ctx.createLinearGradient(0, 200, 0, 500);
-  haze.addColorStop(0, 'rgba(201,208,196,0.10)');
-  haze.addColorStop(0.35, 'rgba(201,208,196,0.52)');
-  haze.addColorStop(0.46, 'rgba(201,208,196,0.58)');
-  haze.addColorStop(0.66, 'rgba(201,208,196,0.26)');
-  haze.addColorStop(1, 'rgba(201,208,196,0)');
-  ctx.fillStyle = haze; ctx.fillRect(0, 200, W, 300);
+  const haze = ctx.createLinearGradient(0, 214, 0, 340);
+  haze.addColorStop(0, 'rgba(255,227,163,0)');
+  haze.addColorStop(0.55, 'rgba(255,227,163,0.34)');
+  haze.addColorStop(1, 'rgba(255,227,163,0)');
+  ctx.fillStyle = haze; ctx.fillRect(0, 214, W, 126);
   // Horizon landmark silhouettes with their distance labels restored:
   // Great Bell and the Windmill of Hours prove the world's scale.
   drawLandmarkSilhouettes(ctx, cam, state);
@@ -624,7 +586,7 @@ export function drawWorld(ctx, state, city, t) {
   drawGiantBell(ctx, t);
 
   // Grass tufts and festival pennant stakes in the near verge.
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < 34; i++) {
     const x = (i % 2 ? 1 : -1) * (62 + (i * 41) % 330);
     const z = -24 + (i * 29) % 380;
     if (x > 55 && x < 130) continue;
@@ -642,7 +604,7 @@ export function drawWorld(ctx, state, city, t) {
   }
   // Market stalls with striped awnings along the canal verge, crates and
   // lantern strings: the district economy acting in the scene.
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 3; i++) {
     const x = 138 + (i % 2) * 26, z = 150 + i * 118;
     const base = project(cam, x, 0, z);
     const top = project(cam, x, 30, z);
@@ -666,8 +628,8 @@ export function drawWorld(ctx, state, city, t) {
   // priced fork, and clipped duplicate boards only read as clutter.
   // Citizen column streaming on the opened road, size-graded, some
   // carrying festival banners toward the gate.
-  for (let i = 0; i < 16; i++) {
-    const z = 120 + i * 44 + Math.sin(t * 1.4 + i) * 3;
+  for (let i = 0; i < 8; i++) {
+    const z = 120 + i * 88 + Math.sin(t * 1.4 + i) * 3;
     const x = 34 + Math.sin(i * 2.3) * 9;
     const f = figure(ctx, cam, x, z, 18,
       ['#c96f4a', '#7fb069', '#4e9aa8', '#e8a13c'][i % 4], '#e8b88a',
@@ -688,12 +650,12 @@ export function drawWorld(ctx, state, city, t) {
   // Sorn's teal tram on his parallel route, Sorn himself aboard and
   // already behind: the rival is a driven vehicle in the scene, not a tag.
   const rivalZ = sornTramZ(state, t);
-  tram(ctx, cam, 186, rivalZ, '#178582', null, 'TOLLGATE');
+  tram(ctx, cam, 186, rivalZ, '#178582', null, '');
   const sorn = figure(ctx, cam, 186, rivalZ + 14, 40, '#0f6f6f', '#d9a066',
     { baseY: 62, armUp: true });
-  if (sorn) {
-    // The loss rides with the rival: a red -14 tag pinned beside Sorn
-    // on his tollgate tram, white on deep red, clear of the banner.
+  if (false && sorn) {
+    // Polish11 declutter: duplicate -14 tag removed; the cover stamp
+    // already carries the loss once, large.
     const tx = sorn.x + sorn.hpx * 0.9, ty = sorn.y + sorn.hpx * 0.42;
     ctx.save();
     ctx.translate(tx, ty); ctx.rotate(0.05);
@@ -772,7 +734,7 @@ export function drawWorld(ctx, state, city, t) {
   // Foreground verge dressing: grass tufts and festival flowers along
   // the bottom of the scene, densest on the right where grass was bare.
   const tuftX0 = state.mode === 'TRAM' ? 36 : 400;
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < 30; i++) {
     const gx = tuftX0 + ((i * 67) % (1000 - tuftX0)), gy = 502 + ((i * 29) % 30);
     const s = 10 + (i % 4) * 4;
     ctx.strokeStyle = i % 3 ? '#5f9e46' : '#86b84a';
@@ -799,9 +761,9 @@ export function drawWorld(ctx, state, city, t) {
     ['2 STAIR · FREE', 'SORN FIRST', 475, 700, FORK[1].colour, 0.03, 34],
     ['3 BRIBE · 5 COAL', 'DEPOSIT LOST', -230, 300, FORK[2].colour, -0.04, 22],
   ];
-  // Distance posts receding down the causeway verge: 480/320/160 m to
-  // the bell, each honestly smaller — travelled distance you can read.
-  [[-80, 110, '480 m'], [-80, 300, '320 m'], [-80, 530, '160 m']].forEach(([mx, mz, label]) => {
+  // Polish11 declutter: 480/320/160 m posts removed — they clustered
+  // unreadable at shrink; the open converging road carries distance.
+  [].forEach(([mx, mz, label]) => {
     const base = project(cam, mx, 0, mz);
     if (!base) return;
     const hpx = 30 * base.k, bw2 = 42 * base.k;
@@ -817,7 +779,7 @@ export function drawWorld(ctx, state, city, t) {
   signs.forEach(([line1, line2, sx, sz, col, tilt, lift]) => {
     const base = project(cam, sx, 0, sz);
     if (!base) return;
-    const bw = Math.max(112, Math.min(168, 118 * base.k)), bh = bw * 0.32;
+    const bw = Math.max(104, Math.min(146, 104 * base.k)), bh = bw * 0.32;
     const by = base.y - 62 * base.k - bh + lift;
     ctx.fillStyle = 'rgba(60,42,18,0.35)';
     ctx.beginPath(); ctx.ellipse(base.x + 14, base.y + 4, 54, 9, 0, 0, 7); ctx.fill();
@@ -841,23 +803,6 @@ export function drawWorld(ctx, state, city, t) {
     ctx.fillText(line2, tx, bh * 0.3);
     ctx.restore();
   });
-  // Polish10 foreground depth-of-field: dark grass blades + hanging
-  // leaves at the frame edges, nearest plane, horizon untouched.
-  ctx.strokeStyle = 'rgba(46,74,32,0.9)'; ctx.lineCap = 'round';
-  for (let i = 0; i < 26; i++) {
-    const gx = i < 13 ? i * 17 - 8 : W - (i - 13) * 17 + 8;
-    const gh = 44 + (i % 5) * 13, lean = (i % 2 ? 1 : -1) * 13;
-    ctx.lineWidth = 5 - (i % 3);
-    ctx.beginPath(); ctx.moveTo(gx, H + 4);
-    ctx.quadraticCurveTo(gx + lean * 0.4, H - gh * 0.6, gx + lean, H - gh); ctx.stroke();
-  }
-  ctx.fillStyle = 'rgba(62,102,44,0.92)';
-  for (let i = 0; i < 9; i++) {
-    ctx.beginPath();
-    ctx.ellipse(14 + i * 26, -6 + (i % 3) * 13, 30 - i * 1.6, 15, 0.5, 0, 7); ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(W - 14 - i * 26, -8 + (i % 2) * 12, 28 - i * 1.5, 14, -0.5, 0, 7); ctx.fill();
-  }
   paintFinish(ctx, W, H);
   const vig = ctx.createRadialGradient(W * 0.52, H * 0.44, H * 0.42, W * 0.52, H * 0.44, H * 0.98);
   vig.addColorStop(0, 'rgba(30,18,8,0)');

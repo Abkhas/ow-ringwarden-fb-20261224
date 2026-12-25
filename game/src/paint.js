@@ -131,7 +131,7 @@ export function paintGround(ctx, W = 1024, H = 640) {
 // cast shadow raking across the foreground. It is the landmark the
 // timed delivery races to — a 3D event in the world, not an icon.
 export function drawGiantBell(ctx, t) {
-  const cx = 646, topY = 154, botY = 330, halfW = 76;
+  const cx = 622, topY = 166, botY = 340, halfW = 80;
   const sway = Math.sin(t * 0.7) * 3;
   // Cast shadow across the causeway toward lower-left.
   ctx.fillStyle = 'rgba(52,36,16,0.30)';
