@@ -95,7 +95,7 @@ export function paintGround(ctx, W = 1024, H = 640) {
 // cast shadow raking across the foreground. It is the landmark the
 // timed delivery races to — a 3D event in the world, not an icon.
 export function drawGiantBell(ctx, t) {
-  const cx = 612, topY = 96, botY = 298, halfW = 104;
+  const cx = 512, topY = 104, botY = 292, halfW = 90;
   const sway = Math.sin(t * 0.7) * 3;
   // Cast shadow across the causeway toward lower-left.
   ctx.fillStyle = 'rgba(52,36,16,0.30)';
@@ -114,7 +114,7 @@ export function drawGiantBell(ctx, t) {
   ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 10;
   ctx.beginPath(); ctx.moveTo(cx - 58 + sway, topY - 2); ctx.lineTo(cx + 58 + sway, topY - 2); ctx.stroke();
   // Bell body: flared profile, painted in vertical bronze strokes.
-  const profile = (u) => halfW * (0.34 + 0.42 * Math.sin(Math.min(1, u * 1.15) * Math.PI * 0.62) + 0.42 * Math.pow(u, 4));
+  const profile = (u) => halfW * (0.40 + 0.34 * Math.sin(Math.min(1, u * 1.25) * Math.PI * 0.58) + 0.44 * Math.pow(u, 5));
   const body = new Path2D();
   body.moveTo(cx - profile(0) + sway, topY);
   for (let i = 1; i <= 12; i++) {
@@ -159,7 +159,7 @@ export function drawGiantBell(ctx, t) {
   ctx.strokeStyle = '#7a4e1e'; ctx.lineWidth = 11;
   ctx.beginPath(); ctx.arc(cx + sway, topY - 14, 20, 0, 7); ctx.stroke();
   ctx.strokeStyle = 'rgba(90,56,18,0.8)'; ctx.lineWidth = 5;
-  [0.3, 0.62].forEach((u) => {
+  [0.22, 0.45, 0.68, 0.86].forEach((u) => {
     const y = topY + (botY - topY) * u, hw = profile(u);
     ctx.beginPath();
     ctx.moveTo(cx - hw + sway, y);

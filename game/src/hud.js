@@ -27,39 +27,53 @@ function text(ctx, str, x, y, size, colour = '#fff7e0', align = 'left', weight =
 // Everything else lives in the small row. The scene owns the frame.
 export function drawCoverHud(ctx, state) {
   const fr = fractions(state);
-  // Block 1: one-line bell banner, translucent, scene owns the frame.
-  panel(ctx, 14, 12, 612, 58, 'rgba(26,18,12,0.72)');
-  text(ctx, 'DELIVER THE BELL-CAKE · 640 m', 28, 40, 27, '#ffd166');
-  text(ctx, `SORN 1:37 BEHIND · BELL AT ${WORLD.bellIn} · ${fr.lit}/${fr.districts} LIT`, 28, 63, 17, '#fff7e0');
-  // Block 2: rival-loss stamp on the scene itself, lower-right over the
-  // canal grass, clear of the red tram and the fork strip below it.
-  ctx.save();
-  ctx.translate(758, 452); ctx.rotate(-0.03);
-  ctx.fillStyle = 'rgba(214,69,51,0.94)';
-  ctx.beginPath(); ctx.roundRect(-204, -33, 408, 64, 12); ctx.fill();
-  ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3.5; ctx.stroke();
-  text(ctx, 'SORN \u221214 CONTRACTS', 0, -2, 34, '#ffffff', 'center');
-  text(ctx, `YOUR PULL DID IT · YOU +${state.sornGap} m`, 0, 24, 17, '#ffe9b0', 'center');
+  // THREE text blocks only: objective, giant loss, fork+scale strip.
+  // Minimap is a graphic inset matching the causeway in view.
+  panel(ctx, 14, 12, 560, 56, 'rgba(26,18,12,0.68)');
+  text(ctx, 'DELIVER THE BELL-CAKE \u00b7 640 m', 28, 39, 26, '#ffd166');
+  text(ctx, `SORN 1:37 BEHIND \u00b7 BELL ${WORLD.bellIn} \u00b7 ${fr.lit}/${fr.districts} LIT`, 28, 61, 16, '#fff7e0');
+  // Minimap inset: rings + converging causeway + canal, warden/bell dots.
+  panel(ctx, 892, 12, 118, 90, 'rgba(247,234,210,0.85)');
+  ctx.save(); ctx.beginPath(); ctx.roundRect(896, 16, 110, 82, 10); ctx.clip();
+  ctx.fillStyle = '#cfe0a8'; ctx.fillRect(896, 16, 110, 82);
+  ctx.strokeStyle = '#8fb8c9'; ctx.lineWidth = 7;
+  [46, 32, 19].forEach((r) => { ctx.beginPath(); ctx.arc(951, 30, r, 0.15, Math.PI - 0.15); ctx.stroke(); });
+  ctx.strokeStyle = '#e8cf9a'; ctx.lineWidth = 11;
+  ctx.beginPath(); ctx.moveTo(951, 100); ctx.lineTo(951, 28); ctx.stroke();
+  ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(951, 100); ctx.lineTo(951, 28); ctx.stroke();
+  ctx.strokeStyle = 'rgba(43,120,150,0.9)'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(970, 100); ctx.quadraticCurveTo(978, 62, 960, 30); ctx.stroke();
+  ctx.strokeStyle = FORK[1].colour; ctx.lineWidth = 4; ctx.setLineDash([6, 5]);
+  ctx.beginPath(); ctx.moveTo(958, 96); ctx.quadraticCurveTo(992, 58, 955, 32); ctx.stroke();
+  ctx.strokeStyle = FORK[2].colour;
+  ctx.beginPath(); ctx.moveTo(944, 96); ctx.quadraticCurveTo(912, 58, 947, 32); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#6a3fb5'; ctx.beginPath(); ctx.arc(951, 90, 5, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(951, 30, 6, 0, 7); ctx.fill(); ctx.stroke();
   ctx.restore();
-  // Block 3: the priced fork as three cards in one bottom strip, each
-  // with its consequence. The same fork stands as signposts in-world.
-  const cards = [
-    ['1 ONE PULL · 2 COAL', '7 LIT · SORN \u221214'],
-    ['2 LONG STAIR · FREE', 'SORN ARRIVES FIRST'],
-    ['3 BRIBE · 5 COAL', 'NOW · DEPOSIT LOST'],
-  ];
-  cards.forEach((card, i) => {
-    const x = 14 + i * 334;
-    panel(ctx, x, 534, 322, 56, 'rgba(26,18,12,0.78)');
+  // Giant loss over lower-right ground, clear of horizon/mid-ground.
+  ctx.save();
+  ctx.translate(778, 470); ctx.rotate(-0.03);
+  ctx.fillStyle = 'rgba(214,69,51,0.94)';
+  ctx.beginPath(); ctx.roundRect(-188, -30, 376, 60, 12); ctx.fill();
+  ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3.5; ctx.stroke();
+  text(ctx, 'SORN \u221214 CONTRACTS', 0, -1, 32, '#ffffff', 'center');
+  text(ctx, `YOUR PULL DID IT \u00b7 YOU +${state.sornGap} m`, 0, 22, 16, '#ffe9b0', 'center');
+  ctx.restore();
+  // One slim strip: priced fork tied to ground badges + scale footer.
+  panel(ctx, 10, 552, 1004, 78, 'rgba(26,18,12,0.82)');
+  const opts = ['1 ONE PULL \u00b7 2 COAL', '2 LONG STAIR \u00b7 FREE', '3 BRIBE \u00b7 5 COAL'];
+  const cons = ['7 LIT \u00b7 SORN \u221214', 'SORN ARRIVES FIRST', 'NOW \u00b7 DEPOSIT LOST'];
+  opts.forEach((o, i) => {
+    const x = 26 + i * 334;
     ctx.fillStyle = FORK[i].colour;
-    ctx.beginPath(); ctx.arc(x + 24, 562, 13, 0, 7); ctx.fill();
-    text(ctx, card[0], x + 46, 559, 19, '#fff7e0');
-    text(ctx, card[1], x + 46, 582, 16, '#ffd166');
+    ctx.beginPath(); ctx.arc(x + 12, 580, 11, 0, 7); ctx.fill();
+    text(ctx, o, x + 32, 578, 18, '#fff7e0');
+    text(ctx, cons[i], x + 32, 598, 14, '#ffd166');
   });
-  // Block 4: footer counts, once, one line, legible at 384px.
-  ctx.fillStyle = 'rgba(26,18,12,0.88)';
-  ctx.fillRect(0, H - 38, W, 38);
-  text(ctx, footerLine(), W / 2, H - 13, 17, '#ffd166', 'center');
+  text(ctx, footerLine(), W / 2, 622, 15, '#ffd166', 'center');
 }
 
 // Full chart map + route planner proof.

@@ -18,7 +18,7 @@ export function newState() {
     // Chase camera offset to the canal side and low, so the tram shows
     // its front three-quarter, the Warden owns the foreground and the
     // horizon landmarks stay in frame over his shoulder.
-    cam: { x: 86, y: 34, z: -238, yaw: 0.0 },
+    cam: { x: 14, y: 58, z: -272, yaw: 0.0 },
     tramZ: 30,
     coal: 14,
     oil: 62,
@@ -51,7 +51,7 @@ if (shot === 'grade') state.view = 'grade';
 if (shot === 'tram') {
   state.mode = 'TRAM'; state.tramZ = 40;
   state.player = { x: -8, z: 52 };
-  state.cam = { x: 98, y: 36, z: -208, yaw: 0.0 };
+  state.cam = { x: 22, y: 54, z: -238, yaw: 0.0 };
 }
 
 addEventListener('keydown', (e) => {
@@ -132,8 +132,8 @@ function step(dt) {
     // and the road, gate and rival stay in frame while driving.
     const focusZ = state.mode === 'TRAM' ? state.tramZ : state.player.z;
     state.cam.z += ((focusZ - 225) - state.cam.z) * Math.min(1, dt * 2);
-    state.cam.x += ((state.player.x + 62) - state.cam.x) * Math.min(1, dt * 2);
-    state.cam.y += (40 - state.cam.y) * Math.min(1, dt * 2);
+    state.cam.x += ((state.player.x + 26) - state.cam.x) * Math.min(1, dt * 2);
+    state.cam.y += (58 - state.cam.y) * Math.min(1, dt * 2);
   }
 }
 

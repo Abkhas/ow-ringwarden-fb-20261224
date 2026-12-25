@@ -11,7 +11,7 @@ export const W = 1024, H = 640;
 export function makeCamera(state) {
   return {
     x: state.cam.x, y: state.cam.y, z: state.cam.z,
-    yaw: state.cam.yaw || 0, f: 740, cx: W / 2, cy: 252,
+    yaw: state.cam.yaw || 0, f: 830, cx: W / 2, cy: 288,
   };
 }
 
@@ -429,9 +429,11 @@ export function drawWorld(ctx, state, city, t) {
 
   // The three priced routes drawn on the terrain, fork colours, converging
   // on the Festival Gate; route 1 is the opened lit road itself.
-  drawRoute(ctx, cam, [[-46, -40], [-30, 260], [-14, 560], [0, 770]], FORK[0].colour, 26, false, '1', [30, 430]);
-  drawRoute(ctx, cam, [[330, -30], [300, 280], [170, 540], [26, 770]], FORK[1].colour, 15, true, '2', [296, 255]);
-  drawRoute(ctx, cam, [[-380, -20], [-330, 300], [-180, 560], [-26, 770]], FORK[2].colour, 15, true, '3', [-218, 395]);
+  // Fork ribbons diverge from the cart in the near foreground: the
+  // decision is geography under the player's feet, not cards.
+  drawRoute(ctx, cam, [[-34, -90], [-20, 180], [-6, 480], [0, 770]], FORK[0].colour, 52, false, '1', [38, 190]);
+  drawRoute(ctx, cam, [[64, -70], [148, 170], [212, 420], [38, 770]], FORK[1].colour, 38, true, '2', [158, 150]);
+  drawRoute(ctx, cam, [[-150, -50], [-228, 210], [-196, 520], [-32, 770]], FORK[2].colour, 38, true, '3', [-214, 180]);
   // Sorn's dashed former route, dying in the sun at the right edge.
   drawRoute(ctx, cam, [[210, 60], [330, 340], [470, 620], [620, 860]], 'rgba(20,120,120,0.75)', 10, true);
   // The opened road surface runs into the near foreground, centreline
@@ -577,6 +579,7 @@ export function drawWorld(ctx, state, city, t) {
   // Horizon landmark silhouettes with their distance labels restored:
   // Great Bell and the Windmill of Hours prove the world's scale.
   drawLandmarkSilhouettes(ctx, cam, state);
+  drawHorizonLabels(ctx, state);
   // No callout tags: landmark silhouettes + giant bell carry scale.
   // Festival Gate arch at the vanishing point.
   drawGate(ctx, cam, t);
@@ -672,11 +675,11 @@ export function drawWorld(ctx, state, city, t) {
     { armUp: true });
   // Our tram behind the Warden at an angle, front three-quarter to the
   // camera, wheels on the rails, driving for the Festival Gate.
-  const ourTram = tram(ctx, cam, -18, state.tramZ, '#d64533', null);
+  const ourTram = tram(ctx, cam, -118, state.tramZ + 56, '#d64533', null);
   let warden = null;
   if (state.mode === 'TRAM') {
     // Riding the rear rail, scarf streaming in the slipstream.
-    warden = figure(ctx, cam, -28, state.tramZ + 30, 30, '#6a3fb5', '#f0c297',
+    warden = figure(ctx, cam, -128, state.tramZ + 86, 30, '#6a3fb5', '#f0c297',
       { baseY: 62, staff: true, sash: true, halo: true });
     if (warden) {
       ctx.fillStyle = '#e07a5f';
@@ -747,6 +750,19 @@ export function drawWorld(ctx, state, city, t) {
       ctx.beginPath(); ctx.arc(gx + 6, gy - s - 3, 3.4, 0, 7); ctx.fill();
     }
   }
+  // Fork badges last over terrain so road/canal never bury the decision.
+  [['1', 38, 190, FORK[0].colour], ['2', 158, 150, FORK[1].colour], ['3', -214, 180, FORK[2].colour]].forEach(([n, bx, bz, col]) => {
+    const bp = project(cam, bx, 0.4, bz);
+    if (!bp) return;
+    const br = Math.min(20, Math.max(11, 30 * bp.k));
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(bp.x, bp.y - 12, br, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.fillStyle = '#241708';
+    ctx.font = `bold ${br * 1.15}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(n, bp.x, bp.y - 12 + br * 0.42);
+  });
   paintFinish(ctx, W, H);
   const vig = ctx.createRadialGradient(W * 0.52, H * 0.44, H * 0.42, W * 0.52, H * 0.44, H * 0.98);
   vig.addColorStop(0, 'rgba(30,18,8,0)');
@@ -760,7 +776,7 @@ export function drawWorld(ctx, state, city, t) {
 // third-person avatar so he owns the foreground at any shrink while the
 // tram, gate and horizon stream behind him. Height ~28% of the frame.
 function drawHeroWarden(ctx, cam, state, t) {
-  const feetX = 258, feetY = 522 + Math.sin(t * 7) * 2, h = 184;
+  const feetX = 232, feetY = 536 + Math.sin(t * 7) * 2, h = 202;
   const hipY = feetY - h * 0.46, shY = feetY - h * 0.78;
   const headX = feetX + 16, headY = feetY - h * 0.93;
   // Long afternoon shadow raking away from the sun, lower-left.
@@ -791,7 +807,7 @@ function drawHeroWarden(ctx, cam, state, t) {
   }
   // Tow rope, taut from his hands to the tram behind him.
   const handX = feetX + 58, handY = feetY - h * 0.52;
-  const anchor = project(cam, 8, 18, state.tramZ + 118) || { x: 368, y: 288 };
+  const anchor = project(cam, -88, 18, state.tramZ + 150) || { x: 368, y: 288 };
   ctx.strokeStyle = '#8a6a3e'; ctx.lineWidth = 9;
   ctx.beginPath(); ctx.moveTo(handX, handY + 2);
   ctx.quadraticCurveTo((handX + anchor.x) / 2, (handY + anchor.y) / 2 + 9, anchor.x, anchor.y + 2);
