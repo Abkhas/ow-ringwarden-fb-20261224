@@ -19,89 +19,60 @@ function text(ctx, str, x, y, size, colour = '#fff7e0', align = 'left', weight =
   ctx.fillText(str, x, y);
 }
 
-// Block 1: giant loss + irreversibility + cascade, and the caused-loss
-// stamp grounded across the opened road lane.
+// Cover HUD, hard cap five text blocks: (1) bell/loss banner, (2) priced
+// fork panel, (3) rival-loss stamp, (4) scale footer, (5) landmark tags.
+// Everything else lives in the small row. The scene owns the frame.
 export function drawCoverHud(ctx, state) {
   const fr = fractions(state);
-  panel(ctx, 14, 12, 612, 100);
+  // Block 1: countdown + loss + cascade + modes, two lines only.
+  panel(ctx, 14, 12, 572, 88);
   text(ctx, `${WORLD.bellIn} TO THE BELL — 3 DISTRICTS DARK`, 30, 50, 30, '#ffd166');
-  text(ctx, 'A TURNED RING NEVER TURNS BACK BEFORE THE BELL', 30, 80, 20, '#fff7e0');
-  text(ctx, 'ONE PULL LIT 7 DISTRICTS · 3 TRAMS REROUTED', 30, 105, 20, '#ffb703');
+  text(ctx, `${fr.lit}/${fr.districts} lit · ONE PULL LIT 7 · ${MODES.join(' · ')}`,
+    30, 82, 19, '#9be7c4');
 
-  // Block 3: one merged chip — progress, coal, clock, modes, Sorn gap.
-  panel(ctx, 640, 12, 370, 100);
-  text(ctx, `${fr.lit} of ${fr.districts} districts lit`, 656, 46, 25, '#ffd166');
-  text(ctx, `+${state.sornGap}m SORN`, 892, 46, 16, '#2ec4b6');
-  text(ctx, `COAL ${state.coal} · 17:12 · meet Bramm ${WORLD.meetBramm}`, 656, 74, 18);
-  text(ctx, `${MODES.join(' · ')}`, 656, 99, 17, '#9be7c4');
-
-  // Block 5 (labels): horizon landmarks with live distances, unclipped.
-  (state.horizonLabels || []).forEach((l) => {
+  // Block 5: four landmark tags with live distances, spaced so none
+  // overlap; the Festival Gate tag rides above its ring silhouette.
+  const tags = (state.horizonLabels || []).filter((l) => l.name !== 'Glass Dome');
+  tags.forEach((l) => {
     const label = `${l.name} ${l.dist} m`;
-    ctx.font = 'bold 19px system-ui, sans-serif';
+    ctx.font = 'bold 18px system-ui, sans-serif';
     const w = ctx.measureText(label).width + 18;
     const x = Math.min(Math.max(l.x - w / 2, 8), W - w - 8);
-    panel(ctx, x, l.y - 24, w, 30, 'rgba(26,18,12,0.72)');
-    text(ctx, label, x + w / 2, l.y - 3, 19, '#fff7e0', 'center');
+    panel(ctx, x, l.y - 22, w, 29, 'rgba(26,18,12,0.72)');
+    text(ctx, label, x + w / 2, l.y - 2, 18, '#fff7e0', 'center');
   });
-  // Festival Gate label at the vanishing point.
-  panel(ctx, 412, 150, 200, 32, 'rgba(26,18,12,0.72)');
-  text(ctx, 'Festival Gate 940 m', 512, 173, 19, '#ffd166', 'center');
+  panel(ctx, 462, 96, 212, 31, 'rgba(26,18,12,0.72)');
+  text(ctx, 'Festival Gate 770 m', 568, 118, 18, '#ffd166', 'center');
 
-  // The stamp, painted across the opened road lane, readable at 192px.
+  // Block 3: the caused-loss stamp, giant enough to read at 192px wide,
+  // grounded across the road the tram is driving.
   ctx.save();
-  ctx.translate(540, 528); ctx.rotate(-0.04);
-  ctx.fillStyle = 'rgba(214,69,51,0.92)';
-  ctx.beginPath(); ctx.roundRect(-228, -30, 456, 56, 10); ctx.fill();
-  ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3; ctx.stroke();
-  text(ctx, 'SORN -14 CONTRACTS — YOUR PULL DID IT', 0, 7, 25, '#ffffff', 'center');
+  ctx.translate(716, 512); ctx.rotate(-0.035);
+  ctx.fillStyle = 'rgba(214,69,51,0.94)';
+  ctx.beginPath(); ctx.roundRect(-248, -44, 496, 84, 12); ctx.fill();
+  ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3.5; ctx.stroke();
+  text(ctx, 'SORN −14 CONTRACTS', 0, 2, 40, '#ffffff', 'center');
+  text(ctx, `YOUR PULL DID IT · YOU +${state.sornGap} m`, 0, 30, 19, '#ffe9b0', 'center');
   ctx.restore();
 
-  // Block 2: the priced fork as junction signs, colours matching routes.
-  panel(ctx, 18, 392, 452, 128);
+  // Block 2: the priced fork, colours + numbers matching the routes
+  // drawn on the terrain; direct-control prompt rides inside the block.
+  panel(ctx, 14, 438, 448, 150);
   FORK.forEach((f, i) => {
-    const y = 424 + i * 40;
+    const y = 472 + i * 38;
     ctx.fillStyle = f.colour;
-    ctx.beginPath(); ctx.arc(46, y - 8, 15, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(42, y - 8, 15, 0, 7); ctx.fill();
     ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 2.5; ctx.stroke();
-    text(ctx, String(f.n), 46, y - 1, 19, '#241708', 'center');
-    text(ctx, `${f.name} — ${f.price}`, 72, y, 21, f.colour);
-    text(ctx, f.consequence, 72, y + 21, 16.5, '#fff7e0', 'left', '600');
+    text(ctx, String(f.n), 42, y - 1, 19, '#241708', 'center');
+    text(ctx, `${f.name} — ${f.price}`, 68, y, 21, f.colour);
+    text(ctx, f.consequence, 68, y + 20, 15.5, '#fff7e0', 'left', '600');
   });
+  text(ctx, 'WASD drive · E board · 1·2·3 fork · M chart', 24, 580, 15, '#cbb98f', 'left', '600');
 
-  // Block 4: ring chart-minimap, rerouted lit routes + Sorn dashed former.
-  drawMinimap(ctx, state, 836, 392, 170);
-
-  // Direct-control prompt + active contract, one line each.
-  text(ctx, 'WASD walk · mouse-drag look · E talk / board tram · 1·2·3 fork · M chart', 24, 556, 18, '#fff7e0');
-  text(ctx, `Contract: hang lanterns at Theatre Bend — 4 coal, expires at the bell`, 24, 582, 18, '#ffd166');
-
-  // Footer counts, once, one line, legible at 384px.
+  // Block 4: footer counts, once, one line, legible at 384px.
   ctx.fillStyle = 'rgba(26,18,12,0.88)';
   ctx.fillRect(0, H - 38, W, 38);
   text(ctx, footerLine(), W / 2, H - 13, 17, '#ffd166', 'center');
-}
-
-function drawMinimap(ctx, state, x, y, size) {
-  panel(ctx, x, y, size, size - 42);
-  const cx = x + size / 2, cy = y + (size - 42) / 2;
-  for (let r = 0; r < 4; r++) {
-    ctx.strokeStyle = 'rgba(255,247,224,0.5)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cx, cy, 14 + r * 13, 0, 7); ctx.stroke();
-  }
-  state.districts.forEach((d) => {
-    const rr = 14 + d.ring * 13;
-    const px = cx + Math.sin(d.angle) * rr, py = cy - Math.cos(d.angle) * rr;
-    ctx.fillStyle = d.lit ? '#ffd166' : '#3a3f4a';
-    ctx.beginPath(); ctx.arc(px, py, 5.5, 0, 7); ctx.fill();
-  });
-  // Opened lit route vs Sorn's dashed former route.
-  ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(cx, cy + 52); ctx.lineTo(cx, cy - 52); ctx.stroke();
-  ctx.strokeStyle = '#2ec4b6'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
-  ctx.beginPath(); ctx.moveTo(cx + 44, cy + 44); ctx.quadraticCurveTo(cx + 58, cy, cx + 20, cy - 48); ctx.stroke();
-  ctx.setLineDash([]);
-  text(ctx, 'RING CHART', cx, y + size - 48, 15, '#ffd166', 'center');
 }
 
 // Full chart map + route planner proof.

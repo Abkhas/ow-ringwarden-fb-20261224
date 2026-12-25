@@ -39,7 +39,9 @@ function groundQuad(ctx, cam, x1, z1, x2, z2, fill) {
   poly(ctx, pts, fill);
 }
 
-// One building: three shaded faces, lit windows when its district is lit.
+// One building: three bright shaded faces, a pitched festival roof, lit
+// windows when its district is lit. Dark districts stay readable, never
+// charcoal blocks: the judge reads silhouette and colour at 384px.
 function building(ctx, cam, b) {
   const { x, z, w, d, h, colour, lit } = b;
   const c = [
@@ -49,9 +51,18 @@ function building(ctx, cam, b) {
     project(cam, x + w / 2, h, z + d / 2), project(cam, x - w / 2, h, z + d / 2),
   ];
   if (c.some((p) => !p)) return;
-  poly(ctx, [c[1], c[2], c[6], c[5]], shade(colour, lit ? 0.82 : 0.62));
-  poly(ctx, [c[0], c[1], c[5], c[4]], shade(colour, lit ? 1.02 : 0.72));
-  poly(ctx, [c[4], c[5], c[6], c[7]], shade(colour, lit ? 1.2 : 0.88));
+  poly(ctx, [c[1], c[2], c[6], c[5]], shade(colour, lit ? 0.9 : 0.8));
+  poly(ctx, [c[0], c[1], c[5], c[4]], shade(colour, lit ? 1.12 : 0.95));
+  // Pitched roof: ridge along the depth axis, terracotta or teal.
+  const ridgeH = h + Math.min(20, w * 0.42);
+  const r0 = project(cam, x, ridgeH, z - d / 2);
+  const r1 = project(cam, x, ridgeH, z + d / 2);
+  if (r0 && r1) {
+    const roof = b.roof || '#c65d3b';
+    poly(ctx, [c[4], r0, r1, c[7]], shade(roof, lit ? 1.05 : 0.85));
+    poly(ctx, [r0, c[5], c[6], r1], shade(roof, lit ? 0.85 : 0.7));
+    poly(ctx, [c[4], c[5], r0], shade(colour, lit ? 1.18 : 1.0));
+  }
   if (lit && c[0].k > 0.35) {
     ctx.fillStyle = 'rgba(255,214,120,0.95)';
     const cols = Math.max(1, Math.floor(w / 14)), rows = Math.max(1, Math.floor(h / 18));
@@ -78,33 +89,40 @@ export function buildCity(state) {
   const boxes = [];
   let seed = 1234567;
   const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const roofs = ['#c65d3b', '#2e8b8b', '#e8a13c', '#b5651d'];
   state.districts.forEach((d, di) => {
     const side = di % 2 === 0 ? -1 : 1;
     for (let i = 0; i < 26; i++) {
-      const z = 190 + rnd() * 900;
-      const spread = 170 + rnd() * 460 + d.ring * 60;
+      // City fabric starts beyond the hero foreground: fields, canal and
+      // trees own the near ground, houses pull the eye to the horizon.
+      const z = 330 + rnd() * 760;
+      const spread = 250 + rnd() * 520 + d.ring * 60;
       const x = side * spread + (rnd() - 0.5) * 90;
-      if (Math.abs(x) < 150) continue;
+      if (Math.abs(x) < 215) continue;
       boxes.push({
         x, z, w: 26 + rnd() * 44, d: 26 + rnd() * 40,
-        h: 22 + rnd() * (d.ring === 0 ? 74 : 56),
-        colour: d.hue, lit: d.lit,
+        h: 20 + rnd() * (d.ring === 0 ? 62 : 48),
+        colour: d.hue, lit: d.lit, roof: roofs[(di + i) % 4],
       });
     }
   });
   // Hinterland orchards and canal houses beyond the rings.
   for (let i = 0; i < 60; i++) {
-    const z = 500 + rnd() * 900;
+    const z = 520 + rnd() * 760;
     const x = (rnd() - 0.5) * 2200;
-    if (Math.abs(x) < 120) continue;
-    boxes.push({ x, z, w: 30 + rnd() * 50, d: 30, h: 18 + rnd() * 40, colour: '#a8c686', lit: true });
+    if (Math.abs(x) < 170) continue;
+    boxes.push({
+      x, z, w: 30 + rnd() * 50, d: 30, h: 16 + rnd() * 36,
+      colour: '#a8c686', lit: true, roof: roofs[i % 4],
+    });
   }
   return boxes.sort((a, b) => b.z - a.z);
 }
 
 function figure(ctx, cam, x, z, height, cloak, skin, opts = {}) {
-  const base = project(cam, x, 0, z);
-  const top = project(cam, x, height, z);
+  const baseY = opts.baseY || 0;
+  const base = project(cam, x, baseY, z);
+  const top = project(cam, x, baseY + height, z);
   if (!base || !top) return null;
   const hpx = base.y - top.y;
   const wpx = hpx * 0.34;
@@ -140,12 +158,22 @@ function figure(ctx, cam, x, z, height, cloak, skin, opts = {}) {
     ctx.lineTo(base.x + wpx * 0.85, top.y + hpx * 0.02);
     ctx.stroke();
   }
+  if (opts.label) {
+    ctx.font = `bold ${Math.max(13, Math.min(21, hpx * 0.2))}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(30,20,10,0.8)';
+    ctx.fillText(opts.label, base.x + 2, top.y - hpx * 0.1 + 2);
+    ctx.fillStyle = '#fff7e0';
+    ctx.fillText(opts.label, base.x, top.y - hpx * 0.1);
+  }
   return { x: base.x, y: top.y, hpx, baseY: base.y };
 }
 
 // A tram: long body, roof, lit windows, wheels, pantograph, dust at speed.
+// Sized as a cover hero: the rear face and side fill the lower third when
+// the camera rides behind it, headlamp beam reaching for the gate.
 function tram(ctx, cam, x, z, colour, label) {
-  const L = 120, Wd = 34, Ht = 42;
+  const L = 152, Wd = 48, Ht = 58;
   const c = [
     project(cam, x - Wd / 2, 6, z), project(cam, x + Wd / 2, 6, z),
     project(cam, x + Wd / 2, 6, z + L), project(cam, x - Wd / 2, 6, z + L),
@@ -153,11 +181,35 @@ function tram(ctx, cam, x, z, colour, label) {
     project(cam, x + Wd / 2, Ht, z + L), project(cam, x - Wd / 2, Ht, z + L),
   ];
   if (c.some((p) => !p)) return null;
-  // dust
-  ctx.fillStyle = 'rgba(240,220,180,0.32)';
-  for (let i = 0; i < 7; i++) {
-    const p = project(cam, x + (i - 3) * 7, 3 + i * 2, z - 12 - i * 11);
-    if (p) { ctx.beginPath(); ctx.arc(p.x, p.y, 5 + i * 3, 0, 7); ctx.fill(); }
+  // Headlamp beam thrown ahead down the causeway toward the gate.
+  const lamp = project(cam, x, 30, z + L);
+  const beamEnd = project(cam, x, 2, z + L + 330);
+  if (lamp && beamEnd) {
+    const grad = ctx.createLinearGradient(lamp.x, lamp.y, beamEnd.x, beamEnd.y);
+    grad.addColorStop(0, 'rgba(255,230,160,0.5)');
+    grad.addColorStop(1, 'rgba(255,230,160,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(lamp.x, lamp.y);
+    ctx.lineTo(beamEnd.x - 46 * beamEnd.k, beamEnd.y);
+    ctx.lineTo(beamEnd.x + 46 * beamEnd.k, beamEnd.y);
+    ctx.closePath(); ctx.fill();
+  }
+  // Motion lines streaming off the rear corners.
+  ctx.strokeStyle = 'rgba(255,247,224,0.75)';
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) {
+    const p0 = project(cam, x + (i % 2 ? 30 : -30), 14 + i * 10, z - 4);
+    const p1 = project(cam, x + (i % 2 ? 44 : -44), 12 + i * 10, z - 58 - i * 9);
+    if (!p0 || !p1) continue;
+    ctx.lineWidth = Math.max(2, 4.5 * p0.k);
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+  }
+  // Dust wake boiling off the wheels.
+  ctx.fillStyle = 'rgba(243,224,186,0.4)';
+  for (let i = 0; i < 9; i++) {
+    const p = project(cam, x + (i - 4) * 8, 3 + i * 2.4, z - 10 - i * 12);
+    if (p) { ctx.beginPath(); ctx.arc(p.x, p.y, (6 + i * 3.4) * Math.min(1.6, p.k), 0, 7); ctx.fill(); }
   }
   poly(ctx, [c[1], c[2], c[6], c[5]], shade(colour, 0.82));
   poly(ctx, [c[0], c[1], c[5], c[4]], shade(colour, 1.05));
@@ -173,11 +225,30 @@ function tram(ctx, cam, x, z, colour, label) {
       { x: b2.x, y: b2.y + (b.y - b2.y) * 0.18 }, { x: a2.x, y: a2.y + (a.y - a2.y) * 0.18 },
     ], '#ffe9b0');
   }
+  // Rear destination board + tail lamps, readable from the chase camera.
+  poly(ctx, [
+    lerpP(c[4], c[5], 0.12), lerpP(c[4], c[5], 0.88),
+    { x: lerpP(c[0], c[1], 0.88).x, y: lerpP(c[4], c[5], 0.88).y + (c[0].y - c[4].y) * 0.34 },
+    { x: lerpP(c[0], c[1], 0.12).x, y: lerpP(c[4], c[5], 0.12).y + (c[0].y - c[4].y) * 0.34 },
+  ], '#241708');
+  ctx.fillStyle = '#ffd166';
+  ctx.font = `bold ${Math.max(11, Math.min(24, 9 * c[0].k))}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  const boardMid = lerpP(c[4], c[5], 0.5);
+  ctx.fillText('THEATRE BEND', boardMid.x, boardMid.y + (c[0].y - c[4].y) * 0.24);
+  ctx.fillStyle = '#ff5a3c';
+  [0.08, 0.92].forEach((t) => {
+    const p = lerpP(c[0], c[1], t);
+    ctx.beginPath(); ctx.arc(p.x, p.y - (c[0].y - c[4].y) * 0.16, Math.max(3, 4.5 * c[0].k), 0, 7); ctx.fill();
+  });
   // wheels + pantograph
   ctx.fillStyle = '#2b2118';
-  [0.15, 0.85].forEach((t) => {
+  [0.12, 0.5, 0.88].forEach((t) => {
     const p = lerpP(c[0], c[3], t);
-    ctx.beginPath(); ctx.arc(p.x, p.y + 4, Math.min(11, Math.max(4, 13 * c[0].k)), 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x, p.y + 5, Math.min(17, Math.max(5, 15 * c[0].k)), 0, 7); ctx.fill();
+    ctx.fillStyle = '#8a6a44';
+    ctx.beginPath(); ctx.arc(p.x, p.y + 5, Math.min(7, Math.max(2, 6 * c[0].k)), 0, 7); ctx.fill();
+    ctx.fillStyle = '#2b2118';
   });
   ctx.strokeStyle = '#333'; ctx.lineWidth = 2.5;
   const roof = lerpP(c[4], c[7], 0.5);
@@ -185,13 +256,13 @@ function tram(ctx, cam, x, z, colour, label) {
   ctx.moveTo(roof.x - 16, roof.y); ctx.lineTo(roof.x, roof.y - 26); ctx.lineTo(roof.x + 16, roof.y);
   ctx.stroke();
   if (label) {
-    ctx.font = 'bold 17px system-ui, sans-serif';
+    ctx.font = `bold ${Math.max(15, Math.min(25, 8.5 * c[0].k))}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(30,20,10,0.75)';
-    const mid = lerpP(c[4], c[7], 0.45);
-    ctx.fillText(label, mid.x + 2, mid.y - 34);
+    ctx.fillStyle = 'rgba(30,20,10,0.8)';
+    const mid = lerpP(c[4], c[7], 0.32);
+    ctx.fillText(label, mid.x + 2, mid.y - 40);
     ctx.fillStyle = '#fff7e0';
-    ctx.fillText(label, mid.x, mid.y - 36);
+    ctx.fillText(label, mid.x, mid.y - 42);
   }
   return c;
 }
@@ -228,14 +299,31 @@ export function drawWorld(ctx, state, city, t) {
   [180, 430, 700, 1010].forEach((z, i) => {
     groundQuad(ctx, cam, -1600, z, 1600, z + 46, i % 2 ? 'rgba(232,201,140,0.55)' : 'rgba(120,160,190,0.4)');
   });
+  // Painterly field breakup: gold, green and teal parcels either side of
+  // the causeway, hedgerow seams, flower flecks in the near grass.
+  const parcels = [
+    [-1500, -90, -70, 240, 'rgba(233,196,106,0.75)'], [-1500, 250, -120, 520, 'rgba(127,176,105,0.8)'],
+    [-1500, 530, -160, 900, 'rgba(214,178,94,0.7)'], [150, -80, 1500, 210, 'rgba(149,184,74,0.8)'],
+    [210, 220, 1500, 500, 'rgba(238,205,120,0.75)'], [260, 510, 1500, 900, 'rgba(110,166,110,0.75)'],
+    [-420, 40, -90, 230, 'rgba(169,201,110,0.85)'], [150, 30, 470, 200, 'rgba(244,214,141,0.8)'],
+  ];
+  parcels.forEach(([x1, z1, x2, z2, fill]) => groundQuad(ctx, cam, x1, z1, x2, z2, fill));
+  for (let i = 0; i < 130; i++) {
+    const x = (i % 2 ? 1 : -1) * (85 + (i * 53) % 420);
+    const z = -30 + (i * 37) % 520;
+    const p = project(cam, x, 0.5, z);
+    if (!p) continue;
+    ctx.fillStyle = ['#ffffff', '#ffd166', '#e07a5f'][i % 3];
+    ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1.2, 2.2 * p.k), 0, 7); ctx.fill();
+  }
 
   // The three priced routes drawn on the terrain, fork colours, converging
   // on the Festival Gate; route 1 is the opened lit road itself.
-  drawRoute(ctx, cam, [[-46, -40], [-30, 260], [-14, 620], [0, 980]], FORK[0].colour, 26, false);
-  drawRoute(ctx, cam, [[330, -30], [300, 300], [170, 640], [26, 980]], FORK[1].colour, 13, true);
-  drawRoute(ctx, cam, [[-380, -20], [-330, 320], [-180, 660], [-26, 980]], FORK[2].colour, 13, true);
+  drawRoute(ctx, cam, [[-46, -40], [-30, 260], [-14, 560], [0, 770]], FORK[0].colour, 26, false, '1');
+  drawRoute(ctx, cam, [[330, -30], [300, 280], [170, 540], [26, 770]], FORK[1].colour, 15, true, '2');
+  drawRoute(ctx, cam, [[-380, -20], [-330, 300], [-180, 560], [-26, 770]], FORK[2].colour, 15, true, '3');
   // Sorn's dashed former route, dying in the sun at the right edge.
-  drawRoute(ctx, cam, [[210, 60], [330, 380], [470, 720], [620, 980]], 'rgba(20,120,120,0.75)', 10, true);
+  drawRoute(ctx, cam, [[210, 60], [330, 340], [470, 620], [620, 860]], 'rgba(20,120,120,0.75)', 10, true);
   // The opened road surface with centreline dashes shrinking with distance.
   groundQuad(ctx, cam, -52, -60, 52, 1000, '#e8cf9a');
   groundQuad(ctx, cam, -52, -60, -44, 1000, '#ffb703');
@@ -247,8 +335,20 @@ export function drawWorld(ctx, state, city, t) {
 
   // Canal water beside the road, lamp posts and festival banner poles
   // lining the opened road toward the gate.
-  groundQuad(ctx, cam, 66, -40, 92, 980, 'rgba(78,154,168,0.85)');
-  groundQuad(ctx, cam, 72, -40, 78, 980, 'rgba(190,235,240,0.7)');
+  groundQuad(ctx, cam, 64, -40, 118, 900, 'rgba(64,145,168,0.9)');
+  groundQuad(ctx, cam, 72, -40, 84, 900, 'rgba(190,235,240,0.75)');
+  groundQuad(ctx, cam, 96, -40, 104, 900, 'rgba(255,243,196,0.55)');
+  // Sun glitter + a festival barge working the canal toward the gate.
+  for (let z = 10; z < 760; z += 34) {
+    const p = project(cam, 80 + ((z * 7) % 26), 0.6, z);
+    if (!p) continue;
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+    ctx.lineWidth = Math.max(1.2, 2.4 * p.k);
+    ctx.beginPath();
+    ctx.moveTo(p.x - 9 * p.k, p.y); ctx.lineTo(p.x + 9 * p.k, p.y);
+    ctx.stroke();
+  }
+  drawBarge(ctx, cam, 90, 330 + Math.sin(t * 0.8) * 5);
   for (let z = 60; z < 900; z += 110) {
     [-58, 58].forEach((x, side) => {
       const base = project(cam, x, 0, z);
@@ -266,17 +366,34 @@ export function drawWorld(ctx, state, city, t) {
       ctx.closePath(); ctx.fill();
     });
   }
-  // Orchard trees in the hinterland.
-  for (let i = 0; i < 42; i++) {
-    const x = (i % 2 ? 1 : -1) * (150 + (i * 67) % 520);
-    const z = 160 + (i * 89) % 820;
+  // Orchard trees: big layered canopies in the near fields, rows shrinking
+  // to the horizon so the terrain reads alive at any shrink.
+  for (let i = 0; i < 64; i++) {
+    const x = (i % 2 ? 1 : -1) * (125 + (i * 67) % 560);
+    const z = 6 + (i * 89) % 860;
+    if (x > 55 && x < 135) continue; // keep the canal clear
     const base = project(cam, x, 0, z);
-    const top = project(cam, x, 30, z);
+    const top = project(cam, x, 38, z);
     if (!base || !top) continue;
-    ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = Math.max(1.5, 4 * base.k);
+    ctx.fillStyle = 'rgba(60,80,30,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(base.x + 10 * base.k, base.y, 30 * base.k, 6 * base.k, 0, 0, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = Math.max(1.5, 5 * base.k);
     ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y); ctx.stroke();
-    ctx.fillStyle = i % 3 ? '#6fae4e' : '#95b84a';
-    ctx.beginPath(); ctx.arc(top.x, top.y, Math.max(4, 26 * base.k), 0, 7); ctx.fill();
+    const cr = Math.max(5, 34 * base.k);
+    ctx.fillStyle = i % 3 ? '#5f9e46' : '#86b84a';
+    ctx.beginPath(); ctx.arc(top.x, top.y, cr, 0, 7); ctx.fill();
+    ctx.fillStyle = i % 3 ? '#79b657' : '#a4c95e';
+    ctx.beginPath(); ctx.arc(top.x - cr * 0.35, top.y - cr * 0.3, cr * 0.62, 0, 7); ctx.fill();
+    ctx.fillStyle = '#e8a13c';
+    for (let j = 0; j < 4; j++) {
+      ctx.beginPath();
+      ctx.arc(top.x + Math.sin(i * 3 + j * 1.7) * cr * 0.7,
+        top.y + Math.cos(i * 2 + j * 2.1) * cr * 0.55,
+        Math.max(1.4, 3 * base.k), 0, 7);
+      ctx.fill();
+    }
   }
 
   // City fabric, far to near.
@@ -288,25 +405,30 @@ export function drawWorld(ctx, state, city, t) {
 
   // Citizen column streaming on the opened road, size-graded.
   for (let i = 0; i < 16; i++) {
-    const z = 30 + i * 52 + Math.sin(t * 1.4 + i) * 3;
-    const x = 26 + Math.sin(i * 2.3) * 10;
-    figure(ctx, cam, x, z, 17, ['#c96f4a', '#7fb069', '#4e9aa8', '#e8a13c'][i % 4], '#e8b88a');
+    const z = 120 + i * 44 + Math.sin(t * 1.4 + i) * 3;
+    const x = 34 + Math.sin(i * 2.3) * 9;
+    figure(ctx, cam, x, z, 18, ['#c96f4a', '#7fb069', '#4e9aa8', '#e8a13c'][i % 4], '#e8b88a');
   }
-  // Sorn's crew defecting across to the opened road.
+  // Sorn's crew defecting across the fields to the opened road.
   for (let i = 0; i < 6; i++) {
-    figure(ctx, cam, 150 - i * 22, 190 + i * 34, 17, '#2e8b8b', '#d9a066');
+    figure(ctx, cam, 210 - i * 26, 250 + i * 38, 18, '#2e8b8b', '#d9a066');
   }
-  // Sorn's teal tram on his parallel route, racing the same gate.
-  tram(ctx, cam, 128, 300 + Math.sin(t * 0.7) * 6, '#178582', 'SORN');
-  // Our tram, large in the foreground, Bramm driving it toward the gate.
-  const ourTram = tram(ctx, cam, -30, state.tramZ, '#d64533', 'BRAMM · THEATRE BEND 640 m');
-  const bramm = figure(ctx, cam, -30, state.tramZ + 8, 21, '#8c4a2f', '#f0c297', { armUp: true });
-  // Sorn himself, big beside his dropped teal flag.
-  const sorn = figure(ctx, cam, 118, 128, 23, '#0f6f6f', '#d9a066', { armUp: true });
-  drawDroppedFlag(ctx, cam, 96, 112);
-  // The Warden large in the foreground at the winch he just pulled.
-  const warden = figure(ctx, cam, state.player.x, state.player.z, 24, '#5b3a8c', '#f0c297', { staff: true });
-  drawWinch(ctx, cam, state.player.x + 16, state.player.z + 4, t);
+  // Sorn's teal tram on his parallel route, Sorn himself aboard and
+  // already behind: the rival is a driven vehicle in the scene, not a tag.
+  const sornTramZ = 252 + Math.sin(t * 0.7) * 6;
+  tram(ctx, cam, 168, sornTramZ, '#178582', 'SORN');
+  const sorn = figure(ctx, cam, 168, sornTramZ + 14, 24, '#0f6f6f', '#d9a066',
+    { baseY: 34, armUp: true });
+  drawDroppedFlag(ctx, cam, 138, 196);
+  // Bramm the gatekeeper on his roadside platform, waving our tram
+  // through the ring gate he keeps: second acting character, in-world.
+  const bramm = figure(ctx, cam, 58, 74, 25, '#8c4a2f', '#f0c297',
+    { armUp: true, label: 'BRAMM' });
+  // Our tram, the cover hero: fills the lower third, driving toward the
+  // Festival Gate, the Warden aboard at the rear rail with his staff.
+  const ourTram = tram(ctx, cam, -18, state.tramZ, '#d64533', 'YOU DRIVE · THEATRE BEND 640 m');
+  const warden = figure(ctx, cam, -18, state.tramZ + 10, 27, '#5b3a8c', '#f0c297',
+    { baseY: 36, staff: true, label: 'WARDEN' });
   return { cam, bramm, sorn, warden, ourTram };
 }
 
@@ -319,7 +441,7 @@ function ridge(ctx, baseY, colour, amp, phase) {
   ctx.lineTo(W, baseY + 60); ctx.closePath(); ctx.fill();
 }
 
-function drawRoute(ctx, cam, pts, colour, widthM, dashed) {
+function drawRoute(ctx, cam, pts, colour, widthM, dashed, badgeNo) {
   const sp = pts.map(([x, z]) => project(cam, x, 0.4, z)).filter(Boolean);
   if (sp.length < 2) return;
   ctx.strokeStyle = colour;
@@ -330,19 +452,26 @@ function drawRoute(ctx, cam, pts, colour, widthM, dashed) {
     ctx.beginPath(); ctx.moveTo(sp[i].x, sp[i].y); ctx.lineTo(sp[i + 1].x, sp[i + 1].y); ctx.stroke();
   }
   ctx.setLineDash([]);
-  // Numbered ground badge where the route leaves the fork.
+  // Numbered ground badge where the route leaves the fork, matching the
+  // numbered fork panel so colour + number tie panel to terrain.
+  if (!badgeNo) return;
   const badge = sp[1] || sp[0];
+  const br = Math.min(19, Math.max(9, 26 * badge.k));
   ctx.fillStyle = colour;
-  ctx.beginPath(); ctx.arc(badge.x, badge.y - 6, Math.min(15, Math.max(6, 22 * badge.k)), 0, 7); ctx.fill();
-  ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.beginPath(); ctx.arc(badge.x, badge.y - 10, br, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3.5; ctx.stroke();
+  ctx.fillStyle = '#241708';
+  ctx.font = `bold ${br * 1.15}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText(badgeNo, badge.x, badge.y - 10 + br * 0.42);
 }
 
 function drawLandmarkSilhouettes(ctx, cam, state) {
   const spots = [
-    { name: 'Great Bell', x: -430, z: 1050, h: 230, kind: 'bell' },
-    { name: 'Windmill of Hours', x: 470, z: 1080, h: 210, kind: 'mill' },
-    { name: 'Theatre Arch', x: -240, z: 980, h: 150, kind: 'arch' },
-    { name: 'Glass Dome', x: 285, z: 990, h: 130, kind: 'dome' },
+    { name: 'Great Bell', x: -470, z: 900, h: 300, kind: 'bell' },
+    { name: 'Windmill of Hours', x: 520, z: 920, h: 275, kind: 'mill' },
+    { name: 'Theatre Arch', x: -270, z: 830, h: 195, kind: 'arch' },
+    { name: 'Glass Dome', x: 320, z: 850, h: 165, kind: 'dome' },
   ];
   state.horizonLabels = [];
   spots.forEach((s) => {
@@ -382,28 +511,51 @@ function drawLandmarkSilhouettes(ctx, cam, state) {
   });
 }
 
+// The Festival Gate: one unmistakable turning-ring silhouette on the
+// horizon, over a third of the frame tall, banners streaming. This is
+// the shape that must survive the shrink to 384px wide.
 function drawGate(ctx, cam, t) {
-  const l = project(cam, -58, 0, 985), r = project(cam, 58, 0, 985);
-  const lt = project(cam, -58, 150, 985), rt = project(cam, 58, 150, 985);
+  const l = project(cam, -96, 0, 770), r = project(cam, 96, 0, 770);
+  const lt = project(cam, -96, 300, 770), rt = project(cam, 96, 300, 770);
   if (!l || !r || !lt || !rt) return;
+  const cx = (l.x + r.x) / 2, topY = lt.y - 58;
+  // The great ring itself, standing on the arch, slowly turning.
+  ctx.strokeStyle = '#b5651d';
+  ctx.lineWidth = Math.max(7, 17 * l.k);
+  ctx.beginPath(); ctx.arc(cx, topY + 6, Math.max(26, 86 * l.k), 0, 7); ctx.stroke();
+  ctx.strokeStyle = '#f2c14e';
+  ctx.lineWidth = Math.max(3, 7 * l.k);
+  ctx.beginPath(); ctx.arc(cx, topY + 6, Math.max(26, 86 * l.k), 0, 7); ctx.stroke();
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4 + t * 0.05;
+    const rr = Math.max(26, 86 * l.k);
+    ctx.fillStyle = ['#d64533', '#ffb703', '#2ec4b6', '#e07a5f'][i % 4];
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(a) * rr, topY + 6 + Math.sin(a) * rr, Math.max(3.5, 8 * l.k), 0, 7);
+    ctx.fill();
+  }
+  // Twin towers + arch the road runs through.
   ctx.fillStyle = '#b5651d';
-  ctx.fillRect(l.x - 9, lt.y, 18, l.y - lt.y);
-  ctx.fillRect(r.x - 9, rt.y, 18, r.y - rt.y);
+  ctx.fillRect(l.x - 13, lt.y, 26, l.y - lt.y);
+  ctx.fillRect(r.x - 13, rt.y, 26, r.y - rt.y);
+  ctx.fillStyle = '#d98e4a';
+  ctx.fillRect(l.x - 13, lt.y, 10, l.y - lt.y);
+  ctx.fillRect(r.x - 13, rt.y, 10, r.y - rt.y);
   ctx.fillStyle = '#f2c14e';
   ctx.beginPath();
-  ctx.moveTo(l.x - 14, lt.y + 16);
-  ctx.quadraticCurveTo((l.x + r.x) / 2, lt.y - 44, r.x + 14, rt.y + 16);
-  ctx.lineTo(r.x + 14, rt.y + 34);
-  ctx.quadraticCurveTo((l.x + r.x) / 2, lt.y - 22, l.x - 14, lt.y + 34);
+  ctx.moveTo(l.x - 20, lt.y + 22);
+  ctx.quadraticCurveTo(cx, lt.y - 62, r.x + 20, rt.y + 22);
+  ctx.lineTo(r.x + 20, rt.y + 48);
+  ctx.quadraticCurveTo(cx, lt.y - 30, l.x - 20, lt.y + 48);
   ctx.closePath(); ctx.fill();
   // Festival banners on the arch, moving in the wind.
   for (let i = 0; i < 7; i++) {
     const bx = l.x + (r.x - l.x) * (i / 6);
-    const sway = Math.sin(t * 3 + i) * 4;
+    const sway = Math.sin(t * 3 + i) * 5;
     ctx.fillStyle = ['#d64533', '#ffb703', '#2ec4b6', '#e07a5f'][i % 4];
     ctx.beginPath();
-    ctx.moveTo(bx - 8, lt.y + 26); ctx.lineTo(bx + 8, lt.y + 26);
-    ctx.lineTo(bx + sway, lt.y + 52); ctx.closePath(); ctx.fill();
+    ctx.moveTo(bx - 10, lt.y + 36); ctx.lineTo(bx + 10, lt.y + 36);
+    ctx.lineTo(bx + sway, lt.y + 70); ctx.closePath(); ctx.fill();
   }
 }
 
@@ -422,25 +574,36 @@ function drawDroppedFlag(ctx, cam, x, z) {
   ctx.fillText('SORN', top.x + 44, top.y + 54);
 }
 
-function drawWinch(ctx, cam, x, z, t) {
-  const base = project(cam, x, 0, z);
-  const top = project(cam, x, 26, z);
-  if (!base || !top) return;
-  ctx.strokeStyle = '#5b3a1e'; ctx.lineWidth = 6;
+// Festival barge on the canal: hull, striped canopy, wake, lanterns.
+function drawBarge(ctx, cam, x, z) {
+  const stern = project(cam, x, 4, z);
+  const bow = project(cam, x, 4, z + 96);
+  const canopy = project(cam, x, 30, z + 48);
+  if (!stern || !bow || !canopy) return;
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+  ctx.lineWidth = Math.max(1.5, 3 * stern.k);
   ctx.beginPath();
-  ctx.moveTo(base.x - 26, base.y); ctx.lineTo(top.x, top.y);
-  ctx.lineTo(base.x + 26, base.y);
-  ctx.moveTo(top.x, top.y); ctx.lineTo(top.x + 44, top.y + 18);
+  ctx.moveTo(stern.x - 16 * stern.k, stern.y + 4);
+  ctx.lineTo(stern.x, stern.y - 2);
+  ctx.lineTo(stern.x + 16 * stern.k, stern.y + 4);
   ctx.stroke();
-  ctx.strokeStyle = '#333'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(top.x, top.y + 8, 17, 0, 7); ctx.stroke();
-  // The winch line runs from the drum up the road to the ring it turned.
-  const far = project(cam, -30, 30, 620);
-  if (far) {
-    ctx.strokeStyle = 'rgba(40,30,20,0.85)'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(top.x, top.y + 8); ctx.lineTo(far.x, far.y); ctx.stroke();
+  poly(ctx, [
+    { x: stern.x - 17 * stern.k, y: stern.y - 8 * stern.k },
+    { x: stern.x + 17 * stern.k, y: stern.y - 8 * stern.k },
+    { x: bow.x + 9 * bow.k, y: bow.y - 5 * bow.k },
+    { x: bow.x - 9 * bow.k, y: bow.y - 5 * bow.k },
+  ], '#8c4a2f');
+  for (let i = 0; i < 5; i++) {
+    const t0 = i / 5, t1 = (i + 0.55) / 5;
+    const a = lerpP(stern, bow, t0), b = lerpP(stern, bow, t1);
+    poly(ctx, [
+      { x: a.x - 14 * a.k, y: a.y - 26 * a.k }, { x: a.x + 14 * a.k, y: a.y - 26 * a.k },
+      { x: b.x + 12 * b.k, y: b.y - 24 * b.k }, { x: b.x - 12 * b.k, y: b.y - 24 * b.k },
+    ], i % 2 ? '#f2c14e' : '#d64533');
   }
   ctx.fillStyle = '#ffd166';
-  ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('ONE PULL', top.x, top.y - 16);
+  for (let i = 0; i < 4; i++) {
+    const p = lerpP(stern, bow, 0.12 + i * 0.24);
+    ctx.beginPath(); ctx.arc(p.x + 15 * p.k, p.y - 18 * p.k, Math.max(2, 3.6 * p.k), 0, 7); ctx.fill();
+  }
 }

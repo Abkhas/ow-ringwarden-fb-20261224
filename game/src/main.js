@@ -12,9 +12,9 @@ const ctx = canvas.getContext('2d');
 export function newState() {
   return {
     districts: DISTRICTS.map((d) => ({ ...d })),
-    player: { x: 16, z: -6 },
-    cam: { x: -86, y: 58, z: -190, yaw: -0.16 },
-    tramZ: 68,
+    player: { x: -18, z: 8 },
+    cam: { x: -72, y: 54, z: -172, yaw: -0.11 },
+    tramZ: 0,
     coal: 14,
     oil: 62,
     contractsYou: 45,
