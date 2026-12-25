@@ -482,7 +482,7 @@ export function drawWorld(ctx, state, city, t) {
   }
   // Festival bunting strung across the causeway, sagging between poles,
   // shrinking toward the gate: the road itself is dressed for the bell.
-  for (let z = 285; z < 720; z += 130) {
+  for (let z = 445; z < 780; z += 165) {
     const l = project(cam, -58, 36, z);
     const r = project(cam, 58, 36, z);
     if (!l || !r) continue;
@@ -753,15 +753,33 @@ export function drawWorld(ctx, state, city, t) {
   // The priced fork as physical signposts planted where each route
   // leaves the causeway: timber post, painted board, price + consequence
   // lettered on the board. No cards, no bottom strip.
+  // Polish9: boards scale honestly with distance and stagger down a
+  // depth diagonal (near-left, mid-right, far-right) so the bell and
+  // horizon stay open — no same-size signboard row crowding the frame.
   const signs = [
-    ['1 ONE PULL · 2 COAL', '7 LIT · SORN \u221214', 108, 345, FORK[0].colour, -0.02, 0],
-    ['2 LONG STAIR · FREE', 'SORN ARRIVES FIRST', 305, 475, FORK[1].colour, 0.03, -20],
-    ['3 BRIBE · 5 COAL', 'NOW · DEPOSIT LOST', -195, 215, FORK[2].colour, -0.04, 30],
+    ['1 PULL · 2 COAL', '7 LIT · SORN \u221214', 175, 430, FORK[0].colour, -0.02, 38],
+    ['2 STAIR · FREE', 'SORN FIRST', 475, 700, FORK[1].colour, 0.03, 34],
+    ['3 BRIBE · 5 COAL', 'DEPOSIT LOST', -230, 300, FORK[2].colour, -0.04, 22],
   ];
+  // Distance posts receding down the causeway verge: 480/320/160 m to
+  // the bell, each honestly smaller — travelled distance you can read.
+  [[-98, 190, '480 m'], [-98, 350, '320 m'], [-98, 510, '160 m']].forEach(([mx, mz, label]) => {
+    const base = project(cam, mx, 0, mz);
+    if (!base) return;
+    const hpx = 30 * base.k, bw2 = 42 * base.k;
+    ctx.strokeStyle = '#5b3a1e'; ctx.lineWidth = Math.max(2, 5 * base.k);
+    ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(base.x, base.y - hpx); ctx.stroke();
+    ctx.fillStyle = 'rgba(38,24,12,0.9)';
+    ctx.beginPath(); ctx.roundRect(base.x - bw2 / 2, base.y - hpx - bw2 * 0.3, bw2, bw2 * 0.3, 4); ctx.fill();
+    ctx.fillStyle = '#ffe9b0';
+    ctx.font = `bold ${Math.max(7, 10.5 * base.k)}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(label, base.x, base.y - hpx - bw2 * 0.09);
+  });
   signs.forEach(([line1, line2, sx, sz, col, tilt, lift]) => {
     const base = project(cam, sx, 0, sz);
     if (!base) return;
-    const bw = Math.max(168, Math.min(232, 118 * base.k)), bh = bw * 0.3;
+    const bw = Math.max(112, Math.min(168, 118 * base.k)), bh = bw * 0.32;
     const by = base.y - 62 * base.k - bh + lift;
     ctx.fillStyle = 'rgba(60,42,18,0.35)';
     ctx.beginPath(); ctx.ellipse(base.x + 14, base.y + 4, 54, 9, 0, 0, 7); ctx.fill();
@@ -779,9 +797,9 @@ export function drawWorld(ctx, state, city, t) {
     ctx.fillStyle = '#241708'; ctx.font = `bold ${br * 1.15}px system-ui, sans-serif`;
     ctx.textAlign = 'center'; ctx.fillText(line1[0], -bw / 2 + br + 8, br * 0.42);
     ctx.textAlign = 'left'; ctx.fillStyle = '#fff7e0';
-    ctx.font = `bold ${bw * 0.078}px system-ui, sans-serif`;
+    ctx.font = `bold ${bw * 0.096}px system-ui, sans-serif`;
     ctx.fillText(line1.slice(2), tx, -bh * 0.08);
-    ctx.fillStyle = '#ffd166'; ctx.font = `bold ${bw * 0.07}px system-ui, sans-serif`;
+    ctx.fillStyle = '#ffd166'; ctx.font = `bold ${bw * 0.086}px system-ui, sans-serif`;
     ctx.fillText(line2, tx, bh * 0.3);
     ctx.restore();
   });

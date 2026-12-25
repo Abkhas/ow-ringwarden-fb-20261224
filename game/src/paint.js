@@ -52,6 +52,42 @@ export function paintSky(ctx, W = 1024) {
     ['#93c4c0', '#b5d6b4', '#d8e6a8', '#f2dfa0'],
     ['#f2dfa0', '#ffd98a', '#ffc95e', '#f7b95c'],
   ], 300, 777, W);
+  // Polish9 real distance: two hazy ridge lines and a far district
+  // silhouette band stacked at the horizon, each paler than the last,
+  // so the world visibly recedes instead of ending at the causeway.
+  const ridge = (baseY, amp, colour, seed, alpha) => {
+    const r = seeded(seed);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.moveTo(-20, 336);
+    for (let x = -20; x <= W + 20; x += 46) {
+      ctx.lineTo(x, baseY - Math.abs(Math.sin(x * 0.011 + seed)) * amp - r() * amp * 0.5);
+    }
+    ctx.lineTo(W + 20, 336);
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+  };
+  ridge(318, 34, '#7fa8b8', 31, 0.55);
+  ridge(330, 22, '#6f9a8a', 47, 0.7);
+  // Far rooftops + spires melting into haze either side of the gate.
+  const fr = seeded(1234);
+  ctx.fillStyle = 'rgba(96,130,140,0.75)';
+  for (let i = 0; i < 46; i++) {
+    const x = fr() * W;
+    if (x > 430 && x < 620) continue;
+    const w = 12 + fr() * 30, h = 10 + fr() * 30;
+    ctx.fillRect(x, 334 - h, w, h);
+    ctx.beginPath();
+    ctx.moveTo(x - 2, 334 - h); ctx.lineTo(x + w / 2, 334 - h - 7 - fr() * 9);
+    ctx.lineTo(x + w + 2, 334 - h); ctx.closePath(); ctx.fill();
+  }
+  // Horizon haze band the causeway disappears into.
+  const haze = ctx.createLinearGradient(0, 296, 0, 348);
+  haze.addColorStop(0, 'rgba(242,223,160,0)');
+  haze.addColorStop(1, 'rgba(242,223,160,0.42)');
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, 296, W, 52);
   // Sun glow painted in radiating warm strokes, not a flat disc edge.
   const rnd = seeded(99);
   for (let i = 0; i < 90; i++) {
