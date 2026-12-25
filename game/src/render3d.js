@@ -10,7 +10,7 @@ export const W = 1024, H = 640;
 export function makeCamera(state) {
   return {
     x: state.cam.x, y: state.cam.y, z: state.cam.z,
-    yaw: state.cam.yaw || 0, f: 680, cx: W / 2, cy: 274,
+    yaw: state.cam.yaw || 0, f: 720, cx: W / 2, cy: 237,
   };
 }
 
@@ -332,15 +332,15 @@ function lerpP(a, b, t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y
 export function drawWorld(ctx, state, city, t) {
   const cam = makeCamera(state);
   // Sky: golden hour, bright at the horizon.
-  const sky = ctx.createLinearGradient(0, 0, 0, 300);
+  const sky = ctx.createLinearGradient(0, 0, 0, 252);
   sky.addColorStop(0, '#4a90c4'); sky.addColorStop(0.55, '#a8d8c8');
   sky.addColorStop(0.85, '#ffe3a3'); sky.addColorStop(1, '#ffd166');
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 302);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 254);
   // Sun + layered ridges.
   ctx.fillStyle = '#fff3c4';
-  ctx.beginPath(); ctx.arc(820, 92, 44, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(838, 78, 40, 0, 7); ctx.fill();
   ctx.fillStyle = 'rgba(255,243,196,0.35)';
-  ctx.beginPath(); ctx.arc(820, 92, 74, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(838, 78, 68, 0, 7); ctx.fill();
   // Painterly clouds drifting over the ridges.
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
   for (let i = 0; i < 7; i++) {
@@ -353,9 +353,9 @@ export function drawWorld(ctx, state, city, t) {
     ctx.ellipse(cx0 - 40 * s, cy0 + 6 * s, 40 * s, 13 * s, 0, 0, 7);
     ctx.fill();
   }
-  ridge(ctx, 214, 'rgba(157,184,164,0.75)', 30, 3);
-  ridge(ctx, 238, 'rgba(127,163,131,0.9)', 24, 7);
-  ridge(ctx, 256, '#6f9a72', 16, 11);
+  ridge(ctx, 176, 'rgba(157,184,164,0.75)', 30, 3);
+  ridge(ctx, 198, 'rgba(127,163,131,0.9)', 24, 7);
+  ridge(ctx, 216, '#6f9a72', 16, 11);
   // Birds crossing the horizon.
   ctx.strokeStyle = 'rgba(40,50,60,0.8)'; ctx.lineWidth = 2;
   for (let i = 0; i < 9; i++) {
@@ -366,9 +366,9 @@ export function drawWorld(ctx, state, city, t) {
     ctx.stroke();
   }
   // Ground: warm hinterland with ring bands.
-  const gnd = ctx.createLinearGradient(0, 258, 0, H);
+  const gnd = ctx.createLinearGradient(0, 218, 0, H);
   gnd.addColorStop(0, '#c9d68f'); gnd.addColorStop(0.4, '#a9bd6e'); gnd.addColorStop(1, '#7d9b4e');
-  ctx.fillStyle = gnd; ctx.fillRect(0, 258, W, H - 258);
+  ctx.fillStyle = gnd; ctx.fillRect(0, 218, W, H - 218);
   [180, 430, 700, 1010].forEach((z, i) => {
     groundQuad(ctx, cam, -1600, z, 1600, z + 46, i % 2 ? 'rgba(232,201,140,0.55)' : 'rgba(120,160,190,0.4)');
   });
@@ -531,11 +531,11 @@ export function drawWorld(ctx, state, city, t) {
   // City fabric, far to near.
   city.forEach((b) => building(ctx, cam, b));
   // Horizon haze band: air between viewer and gate.
-  const haze = ctx.createLinearGradient(0, 196, 0, 320);
+  const haze = ctx.createLinearGradient(0, 158, 0, 282);
   haze.addColorStop(0, 'rgba(255,227,163,0)');
   haze.addColorStop(0.55, 'rgba(255,227,163,0.34)');
   haze.addColorStop(1, 'rgba(255,227,163,0)');
-  ctx.fillStyle = haze; ctx.fillRect(0, 196, W, 124);
+  ctx.fillStyle = haze; ctx.fillRect(0, 158, W, 124);
   // Horizon landmark silhouettes.
   drawLandmarkSilhouettes(ctx, cam, state);
   // Festival Gate arch at the vanishing point.
@@ -580,6 +580,7 @@ export function drawWorld(ctx, state, city, t) {
     ctx.fillStyle = '#ffd166';
     ctx.beginPath(); ctx.arc(base.x, top.y + hpx * 0.55, Math.max(2, 4 * base.k), 0, 7); ctx.fill();
   }
+  drawSignposts(ctx, cam);
   // Citizen column streaming on the opened road, size-graded, some
   // carrying festival banners toward the gate.
   for (let i = 0; i < 16; i++) {
@@ -615,8 +616,8 @@ export function drawWorld(ctx, state, city, t) {
   // Our tram, the cover hero: fills the lower third, driving toward the
   // Festival Gate, the Warden aboard at the rear rail with his staff.
   // The drive label sits clear above the roof; WARDEN tags the figure.
-  const ourTram = tram(ctx, cam, -18, state.tramZ, '#d64533', 'YOU DRIVE');
-  const warden = figure(ctx, cam, -20, state.tramZ + 14, 27, '#6a3fb5', '#f0c297',
+  const ourTram = tram(ctx, cam, -18, state.tramZ, '#d64533', null);
+  const warden = figure(ctx, cam, -40, state.tramZ + 10, 27, '#6a3fb5', '#f0c297',
     { baseY: 62, staff: true, sash: true, halo: true });
   if (warden) {
     // Scarf streaming in the slipstream: speed you can see.
@@ -634,7 +635,7 @@ export function drawWorld(ctx, state, city, t) {
   // Foreground framing cropped by the frame edges: a near orchard tree
   // left and festival lantern pole right. Cropped near objects are the
   // cheapest true-depth cue a painter renderer has.
-  const ftBase = project(cam, -188, 0, 42), ftTop = project(cam, -188, 104, 42);
+  const ftBase = project(cam, -238, 0, 78), ftTop = project(cam, -238, 96, 78);
   if (ftBase && ftTop) {
     ctx.strokeStyle = '#4a3421';
     ctx.lineWidth = Math.max(6, 13 * ftBase.k);
@@ -656,6 +657,30 @@ export function drawWorld(ctx, state, city, t) {
         Math.max(3, 5 * ftBase.k), 0, 7);
       ctx.fill();
     }
+  }
+  // Near festival roof cropped by the right frame edge, canopy over it:
+  // second cropped near object so depth reads on both sides.
+  const rfBase = project(cam, 352, 0, 60), rfTop = project(cam, 352, 82, 60);
+  if (rfBase && rfTop) {
+    const rw = Math.max(90, 150 * rfBase.k);
+    ctx.fillStyle = '#a8542f';
+    ctx.beginPath();
+    ctx.moveTo(rfBase.x - rw * 0.4, rfBase.y);
+    ctx.lineTo(rfTop.x + rw * 0.15, rfTop.y);
+    ctx.lineTo(W + 40, rfTop.y + 30);
+    ctx.lineTo(W + 40, rfBase.y);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c65d3b';
+    ctx.beginPath();
+    ctx.moveTo(rfTop.x - rw * 0.1, rfTop.y + 26);
+    ctx.lineTo(rfTop.x + rw * 0.15, rfTop.y);
+    ctx.lineTo(W + 40, rfTop.y + 30);
+    ctx.lineTo(W + 40, rfTop.y + 62);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#4e7d3a';
+    ctx.beginPath(); ctx.arc(W - 6, rfTop.y - 34, Math.max(52, 74 * rfBase.k), 0, 7); ctx.fill();
+    ctx.fillStyle = '#63954a';
+    ctx.beginPath(); ctx.arc(W - 66, rfTop.y - 6, Math.max(38, 52 * rfBase.k), 0, 7); ctx.fill();
   }
   // Corner vignette: contrast that lets the scene, not plates, hold text.
   const vig = ctx.createRadialGradient(W * 0.52, H * 0.44, H * 0.42, W * 0.52, H * 0.44, H * 0.98);
@@ -771,8 +796,8 @@ function drawGate(ctx, cam, t) {
   ctx.strokeStyle = '#b5651d';
   ctx.lineWidth = Math.max(9, 22 * l.k);
   ctx.beginPath(); ctx.arc(cx, topY + 6, Math.max(26, 86 * l.k), 0, 7); ctx.stroke();
-  ctx.strokeStyle = '#f2c14e';
-  ctx.lineWidth = Math.max(3, 7 * l.k);
+  ctx.strokeStyle = '#ffe9a3';
+  ctx.lineWidth = Math.max(4, 9 * l.k);
   ctx.beginPath(); ctx.arc(cx, topY + 6, Math.max(26, 86 * l.k), 0, 7); ctx.stroke();
   for (let i = 0; i < 8; i++) {
     const a = i * Math.PI / 4 + t * 0.05;
@@ -853,4 +878,35 @@ function drawBarge(ctx, cam, x, z) {
     const p = lerpP(stern, bow, 0.12 + i * 0.24);
     ctx.beginPath(); ctx.arc(p.x + 15 * p.k, p.y - 18 * p.k, Math.max(2, 3.6 * p.k), 0, 7); ctx.fill();
   }
+}
+
+
+// The priced fork as physical signposts where the three trails leave the
+// junction: price on the board, trail colour on the post, in the world.
+function drawSignposts(ctx, cam) {
+  const posts = [
+    { x: 58, z: 238, colour: FORK[0].colour, lines: ['1 · ONE PULL', '2 COAL · 7 LIT'] },
+    { x: 176, z: 540, colour: FORK[1].colour, lines: ['2 · LONG STAIR', 'FREE · SORN FIRST'] },
+    { x: -302, z: 345, colour: FORK[2].colour, lines: ['3 · BRIBE', '5 COAL · NOW'] },
+  ];
+  posts.forEach((post) => {
+    const base = project(cam, post.x, 0, post.z);
+    const top = project(cam, post.x, 52, post.z);
+    if (!base || !top) return;
+    const bw = Math.max(70, Math.min(104, 118 * base.k)), bh = Math.max(28, Math.min(38, 40 * base.k));
+    ctx.strokeStyle = '#4a3421'; ctx.lineWidth = Math.max(3, 6 * base.k);
+    ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y); ctx.stroke();
+    ctx.fillStyle = 'rgba(36,23,8,0.92)';
+    ctx.beginPath(); ctx.roundRect(top.x - bw / 2, top.y - bh, bw, bh, 6); ctx.fill();
+    ctx.strokeStyle = post.colour; ctx.lineWidth = Math.max(2, 3.4 * base.k); ctx.stroke();
+    ctx.fillStyle = post.colour;
+    ctx.beginPath(); ctx.arc(top.x - bw / 2 + 13, top.y - bh / 2, Math.max(5, 7 * base.k), 0, 7); ctx.fill();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#fff7e0';
+    ctx.font = `bold ${Math.max(12, Math.min(17, 15 * base.k))}px system-ui, sans-serif`;
+    ctx.fillText(post.lines[0], top.x - bw / 2 + 26, top.y - bh / 2 - 2);
+    ctx.font = `bold ${Math.max(11, Math.min(15, 13 * base.k))}px system-ui, sans-serif`;
+    ctx.fillStyle = '#ffd166';
+    ctx.fillText(post.lines[1], top.x - bw / 2 + 26, top.y - bh / 2 + 15);
+  });
 }

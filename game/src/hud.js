@@ -31,35 +31,31 @@ export function drawCoverHud(ctx, state) {
   panel(ctx, 14, 12, 520, 46, 'rgba(26,18,12,0.66)');
   text(ctx, `${WORLD.bellIn} TO THE BELL · 3 DARK · ${fr.lit}/${fr.districts} LIT`,
     28, 43, 25, '#ffd166');
-  // Landmark names as small in-world text, no plates, two only.
-  const tags = (state.horizonLabels || [])
-    .filter((l) => ['Great Bell', 'Windmill of Hours'].includes(l.name));
-  tags.forEach((l) => {
-    text(ctx, `${l.name} ${l.dist} m`, l.x, Math.max(92, l.y), 16, '#fff7e0', 'center');
-  });
-  // Block 2: rival-loss stamp, grounded right, clear of the road centre.
+  // Block 2: rival-loss stamp, grounded right, clear of the road centre
+  // and clear of the fork strip below it.
   ctx.save();
-  ctx.translate(742, 522); ctx.rotate(-0.03);
+  ctx.translate(768, 468); ctx.rotate(-0.03);
   ctx.fillStyle = 'rgba(214,69,51,0.94)';
-  ctx.beginPath(); ctx.roundRect(-218, -38, 436, 72, 12); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-210, -34, 420, 66, 12); ctx.fill();
   ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3.5; ctx.stroke();
-  text(ctx, 'SORN −14 CONTRACTS', 0, 0, 36, '#ffffff', 'center');
-  text(ctx, `YOUR PULL DID IT · YOU +${state.sornGap} m`, 0, 26, 18, '#ffe9b0', 'center');
+  text(ctx, 'SORN \u221214 CONTRACTS', 0, -2, 34, '#ffffff', 'center');
+  text(ctx, `YOUR PULL DID IT · YOU +${state.sornGap} m`, 0, 24, 17, '#ffe9b0', 'center');
   ctx.restore();
-  // Block 3: priced fork as three compact chips on the terrain edge.
-  const chips = [
-    `1 ONE PULL 2 COAL · 7 LIT`,
-    `2 LONG STAIR FREE · SORN FIRST`,
-    `3 BRIBE 5 COAL · NOW`,
+  // Block 3: the priced fork as three cards in one bottom strip, each
+  // with its consequence. The same fork stands as signposts in-world.
+  const cards = [
+    ['1 ONE PULL · 2 COAL', '7 LIT · SORN \u221214'],
+    ['2 LONG STAIR · FREE', 'SORN ARRIVES FIRST'],
+    ['3 BRIBE · 5 COAL', 'NOW · DEPOSIT LOST'],
   ];
-  chips.forEach((chip, i) => {
-    const y = 468 + i * 40;
-    panel(ctx, 14, y, 322, 34, 'rgba(26,18,12,0.72)');
+  cards.forEach((card, i) => {
+    const x = 14 + i * 334;
+    panel(ctx, x, 534, 322, 56, 'rgba(26,18,12,0.78)');
     ctx.fillStyle = FORK[i].colour;
-    ctx.beginPath(); ctx.arc(34, y + 17, 12, 0, 7); ctx.fill();
-    text(ctx, chip.slice(2), 54, y + 24, 18, '#fff7e0');
+    ctx.beginPath(); ctx.arc(x + 24, 562, 13, 0, 7); ctx.fill();
+    text(ctx, card[0], x + 46, 559, 19, '#fff7e0');
+    text(ctx, card[1], x + 46, 582, 16, '#ffd166');
   });
-  text(ctx, `${MODES.join(' · ')} · WASD · 1·2·3 · M chart`, 18, 596, 14, '#ffe9b0', 'left', '600');
   // Block 4: footer counts, once, one line, legible at 384px.
   ctx.fillStyle = 'rgba(26,18,12,0.88)';
   ctx.fillRect(0, H - 38, W, 38);
