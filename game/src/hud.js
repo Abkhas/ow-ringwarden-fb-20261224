@@ -60,15 +60,15 @@ export function drawCoverHud(ctx, state) {
 
   // Block 2: the priced fork, colours + numbers matching the routes
   // drawn on the terrain; direct-control prompt rides inside the block.
-  panel(ctx, 14, 438, 448, 150);
+  panel(ctx, 14, 432, 456, 156);
   FORK.forEach((f, i) => {
-    const y = 472 + i * 38;
+    const y = 468 + i * 39;
     ctx.fillStyle = f.colour;
     ctx.beginPath(); ctx.arc(42, y - 8, 15, 0, 7); ctx.fill();
     ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 2.5; ctx.stroke();
     text(ctx, String(f.n), 42, y - 1, 19, '#241708', 'center');
-    text(ctx, `${f.name} — ${f.price}`, 68, y, 21, f.colour);
-    text(ctx, f.consequence, 68, y + 20, 15.5, '#fff7e0', 'left', '600');
+    text(ctx, `${f.name} — ${f.price}`, 68, y, 22, f.colour);
+    text(ctx, f.consequence, 68, y + 21, 16.5, '#fff7e0', 'left', '600');
   });
   text(ctx, `${MODES.join(' · ')} · WASD drive · 1·2·3 fork · M chart`, 24, 580, 15, '#cbb98f', 'left', '600');
 
