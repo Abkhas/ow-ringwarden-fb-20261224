@@ -446,6 +446,42 @@ export function drawWorld(ctx, state, city, t) {
   // Tram rails, same near-foreground run.
   groundQuad(ctx, cam, -34, -212, -30, 1000, '#6b5a44');
   groundQuad(ctx, cam, -8, -212, -4, 1000, '#6b5a44');
+  // Polish10 depth: wheel ruts + cobble arcs converging to the gate,
+  // cloud shadows raking the fields, receding fence rails both verges.
+  [-38, 38].forEach((x) => groundQuad(ctx, cam, x - 2, -212, x + 2, 1000, 'rgba(120,86,44,0.55)'));
+  for (let z = -160; z < 940; z += 58) {
+    const a = project(cam, -50, 0.4, z), b = project(cam, 50, 0.4, z);
+    if (!a || !b) continue;
+    ctx.strokeStyle = 'rgba(146,108,58,0.32)';
+    ctx.lineWidth = Math.max(1, 3.2 * a.k);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y);
+    ctx.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 + 7 * a.k, b.x, b.y); ctx.stroke();
+  }
+  [[-520, 260, 300], [420, 420, 380], [-260, 640, 260], [640, 140, 300]].forEach(([x, z, r]) => {
+    const p = project(cam, x, 0.4, z);
+    if (!p) return;
+    ctx.fillStyle = 'rgba(70,90,60,0.20)';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, r * p.k, r * 0.16 * p.k, -0.08, 0, 7); ctx.fill();
+  });
+  [-64, 118].forEach((x) => {
+    let prev = null;
+    for (let z = -120; z <= 920; z += 86) {
+      const base = project(cam, x, 0, z), top = project(cam, x, 20, z);
+      if (!base || !top) { prev = null; continue; }
+      if (prev) {
+        ctx.strokeStyle = 'rgba(91,58,30,0.85)';
+        ctx.lineWidth = Math.max(1, 3.4 * base.k);
+        ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(top.x, top.y + (base.y - top.y) * 0.25); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(prev.x, prev.y + (prev.by - prev.y) * 0.45);
+        ctx.lineTo(top.x, top.y + (base.y - top.y) * 0.62); ctx.stroke();
+      }
+      ctx.strokeStyle = '#5b3a1e'; ctx.lineWidth = Math.max(1.4, 5 * base.k);
+      ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y); ctx.stroke();
+      ctx.fillStyle = 'rgba(60,42,18,0.35)';
+      ctx.beginPath(); ctx.ellipse(base.x - 16 * base.k, base.y + 2, 20 * base.k, 3.4 * base.k, 0, 0, 7); ctx.fill();
+      prev = { x: top.x, y: top.y + (base.y - top.y) * 0.25, by: base.y };
+    }
+  });
 
   // Canal water beside the road into the foreground, lamp posts and
   // festival banner poles lining the opened road toward the gate.
@@ -763,7 +799,7 @@ export function drawWorld(ctx, state, city, t) {
   ];
   // Distance posts receding down the causeway verge: 480/320/160 m to
   // the bell, each honestly smaller — travelled distance you can read.
-  [[-98, 190, '480 m'], [-98, 350, '320 m'], [-98, 510, '160 m']].forEach(([mx, mz, label]) => {
+  [[-80, 110, '480 m'], [-80, 300, '320 m'], [-80, 530, '160 m']].forEach(([mx, mz, label]) => {
     const base = project(cam, mx, 0, mz);
     if (!base) return;
     const hpx = 30 * base.k, bw2 = 42 * base.k;
@@ -803,6 +839,23 @@ export function drawWorld(ctx, state, city, t) {
     ctx.fillText(line2, tx, bh * 0.3);
     ctx.restore();
   });
+  // Polish10 foreground depth-of-field: dark grass blades + hanging
+  // leaves at the frame edges, nearest plane, horizon untouched.
+  ctx.strokeStyle = 'rgba(46,74,32,0.9)'; ctx.lineCap = 'round';
+  for (let i = 0; i < 26; i++) {
+    const gx = i < 13 ? i * 17 - 8 : W - (i - 13) * 17 + 8;
+    const gh = 44 + (i % 5) * 13, lean = (i % 2 ? 1 : -1) * 13;
+    ctx.lineWidth = 5 - (i % 3);
+    ctx.beginPath(); ctx.moveTo(gx, H + 4);
+    ctx.quadraticCurveTo(gx + lean * 0.4, H - gh * 0.6, gx + lean, H - gh); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(62,102,44,0.92)';
+  for (let i = 0; i < 9; i++) {
+    ctx.beginPath();
+    ctx.ellipse(14 + i * 26, -6 + (i % 3) * 13, 30 - i * 1.6, 15, 0.5, 0, 7); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(W - 14 - i * 26, -8 + (i % 2) * 12, 28 - i * 1.5, 14, -0.5, 0, 7); ctx.fill();
+  }
   paintFinish(ctx, W, H);
   const vig = ctx.createRadialGradient(W * 0.52, H * 0.44, H * 0.42, W * 0.52, H * 0.44, H * 0.98);
   vig.addColorStop(0, 'rgba(30,18,8,0)');
