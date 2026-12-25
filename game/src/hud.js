@@ -86,7 +86,31 @@ export function drawChart(ctx, state) {
   text(ctx, `${fr.lit}/${fr.districts} lit · ${fr.charted}/${fr.landmarks} charted · ` +
     `${fr.done}/${fr.contracts} contracts · ${fr.proven}/${fr.routes} routes proven`,
     36, 84, 21, '#7a4a21');
-  const cx = 300, cy = 350, scale = 62;
+  const cx = 300, cy = 362, scale = 58;
+  // Terrain under the chart matches the cover: gold/green parcels, the
+  // canal curving up the east side, the opened causeway to the gate.
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, 252, 0, 7); ctx.clip();
+  const parcels = ['rgba(233,196,106,0.55)', 'rgba(169,201,110,0.55)', 'rgba(149,184,74,0.5)',
+    'rgba(238,212,120,0.55)', 'rgba(127,176,105,0.5)', 'rgba(214,178,94,0.5)'];
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = parcels[i];
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, 260, i * Math.PI / 3, (i + 1) * Math.PI / 3);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(64,145,168,0.85)'; ctx.lineWidth = 17;
+  ctx.beginPath();
+  ctx.moveTo(cx + 128, cy + 238);
+  ctx.quadraticCurveTo(cx + 196, cy + 40, cx + 92, cy - 196);
+  ctx.stroke();
+  ctx.strokeStyle = '#e8cf9a'; ctx.lineWidth = 15;
+  ctx.beginPath(); ctx.moveTo(cx, cy + 252); ctx.lineTo(cx, cy - 252); ctx.stroke();
+  ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(cx - 9, cy + 252); ctx.lineTo(cx - 9, cy - 252); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx + 9, cy + 252); ctx.lineTo(cx + 9, cy - 252); ctx.stroke();
+  ctx.restore();
   for (let r = 0; r < 4; r++) {
     ctx.strokeStyle = r % 2 ? '#c9a86a' : '#8fb8c9'; ctx.lineWidth = 16;
     ctx.beginPath(); ctx.arc(cx, cy, (r + 0.7) * scale, 0, 7); ctx.stroke();
@@ -111,7 +135,12 @@ export function drawChart(ctx, state) {
     ctx.strokeStyle = '#5b3a1e'; ctx.lineWidth = 2.5; ctx.stroke();
     const dx = p.x - cx, dy = p.y - cy;
     const len = Math.hypot(dx, dy) || 1;
-    const lx = p.x + (dx / len) * 46, ly = p.y + (dy / len) * 38 + 5;
+    let lx = p.x + (dx / len) * 46, ly = p.y + (dy / len) * 38 + 5;
+    // Hand-tuned escapes for the three labels radial push cannot save.
+    if (d.name === 'Festival Gate') { lx = p.x + 74; ly = p.y + 5; }
+    if (d.name === 'Windmill Rise') { lx = p.x - 8; ly = p.y + 42; }
+    if (d.name === 'Sornfields') { lx = p.x + 16; ly = p.y + 44; }
+    if (d.name === 'Bellmarket') { lx = p.x + 58; ly = p.y - 16; }
     text(ctx, d.name, lx, ly, 15, d.lit ? '#5b3a1e' : '#3a3f4a', 'center');
     if (!d.lit) text(ctx, 'DARK', p.x, p.y + 6, 13, '#fff', 'center');
   });
@@ -202,8 +231,40 @@ export function drawMutationHud(ctx, state) {
   text(ctx, `${MUTATION.beforeMin} min → ${MUTATION.afterMin} min`, 0, 8, 52, '#9be7c4', 'center');
   text(ctx, 'BEFORE → AFTER · ROAD STAYS OPEN', 0, 38, 18, '#ffd166', 'center');
   ctx.restore();
+  drawMutationInset(ctx);
   ctx.fillStyle = 'rgba(26,18,12,0.88)'; ctx.fillRect(0, H - 38, W, 38);
   text(ctx, footerLine(), W / 2, H - 12, 17, '#ffd166', 'center');
+}
+
+// Before/after junction inset: the same crossing, closed ring forcing
+// the long dashed detour, turned ring opening the straight lit road.
+function drawMutationInset(ctx) {
+  panel(ctx, 18, 356, 392, 218, 'rgba(247,234,210,0.96)');
+  text(ctx, 'SAME JUNCTION', 36, 390, 19, '#5b3a1e');
+  // BEFORE: barrier across the direct road, dashed detour around.
+  text(ctx, `BEFORE ${MUTATION.beforeMin} min`, 36, 424, 18, '#b03a2a');
+  ctx.strokeStyle = '#8a7f72'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(44, 452); ctx.lineTo(178, 452); ctx.stroke();
+  ctx.strokeStyle = '#b03a2a'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(104, 434); ctx.lineTo(118, 470); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(118, 434); ctx.lineTo(104, 470); ctx.stroke();
+  ctx.strokeStyle = '#2e8b8b'; ctx.lineWidth = 5; ctx.setLineDash([9, 7]);
+  ctx.beginPath();
+  ctx.moveTo(44, 452); ctx.quadraticCurveTo(110, 512, 178, 452);
+  ctx.stroke(); ctx.setLineDash([]);
+  // AFTER: straight opened road, gold, with the ring turned 90 degrees.
+  text(ctx, `AFTER ${MUTATION.afterMin} min`, 228, 424, 18, '#1e7a34');
+  ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 12;
+  ctx.beginPath(); ctx.moveTo(232, 452); ctx.lineTo(386, 452); ctx.stroke();
+  ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3; ctx.setLineDash([12, 10]);
+  ctx.beginPath(); ctx.moveTo(232, 452); ctx.lineTo(386, 452); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = '#b5651d'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(309, 500, 30, 0, 7); ctx.stroke();
+  ctx.fillStyle = '#d64533';
+  ctx.beginPath(); ctx.arc(309, 470, 7, 0, 7); ctx.fill();
+  text(ctx, 'ring turned 90°', 309, 552, 16, '#5b3a1e', 'center');
+  text(ctx, 'detour', 110, 552, 16, '#2e8b8b', 'center');
 }
 
 // Tram-riding proof overlay: destination, distance, fare, motion prompts.
