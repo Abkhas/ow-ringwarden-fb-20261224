@@ -14,7 +14,7 @@ export function newState() {
     districts: DISTRICTS.map((d) => ({ ...d })),
     player: { x: 16, z: -6 },
     cam: { x: -86, y: 58, z: -190, yaw: -0.16 },
-    tramZ: 92,
+    tramZ: 68,
     coal: 14,
     oil: 62,
     contractsYou: 45,
@@ -38,7 +38,10 @@ let dragging = false, lastX = 0;
 const shot = new URLSearchParams(location.search).get('shot');
 if (shot === 'chart') state.view = 'chart';
 if (shot === 'grade') state.view = 'grade';
-if (shot === 'tram') { state.mode = 'TRAM'; state.tramZ = 60; }
+if (shot === 'tram') {
+  state.mode = 'TRAM'; state.tramZ = 40;
+  state.player = { x: -8, z: 52 };
+}
 
 addEventListener('keydown', (e) => {
   keys.add(e.key.toLowerCase());

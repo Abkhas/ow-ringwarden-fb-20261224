@@ -31,9 +31,9 @@ export function drawCoverHud(ctx, state) {
   // Block 3: one merged chip — progress, coal, clock, modes, Sorn gap.
   panel(ctx, 640, 12, 370, 100);
   text(ctx, `${fr.lit} of ${fr.districts} districts lit`, 656, 46, 25, '#ffd166');
-  text(ctx, `COAL ${state.coal} · 17:12 · Bramm ${WORLD.meetBramm}`, 656, 74, 18);
+  text(ctx, `+${state.sornGap} m vs SORN`, 902, 46, 18, '#2ec4b6');
+  text(ctx, `COAL ${state.coal} · 17:12 · meet Bramm ${WORLD.meetBramm}`, 656, 74, 18);
   text(ctx, `${MODES.join(' · ')}`, 656, 99, 17, '#9be7c4');
-  text(ctx, `+${state.sornGap} m vs SORN`, 846, 74, 18, '#2ec4b6');
 
   // Block 5 (labels): horizon landmarks with live distances, unclipped.
   (state.horizonLabels || []).forEach((l) => {
@@ -198,7 +198,7 @@ export function drawGrade(ctx, state) {
     `Coal left ${state.coal} · Race vs Sorn ${state.raceW}W-${state.raceL}L`,
   ];
   rows.forEach((row, i) => text(ctx, row, 512, 300 + i * 38, 26, '#fff7e0', 'center'));
-  text(ctx, 'Sorn lost 14 contracts to your pull. The ring stays turned.', 512, 512, 21, '#2ec4b6', 'center');
+  text(ctx, 'Sorn lost 14 contracts to your pull. The ring stays turned.', 512, 496, 21, '#2ec4b6', 'center');
   ctx.fillStyle = 'rgba(26,18,12,0.88)'; ctx.fillRect(0, H - 38, W, 38);
   text(ctx, footerLine(), W / 2, H - 13, 17, '#ffd166', 'center');
 }

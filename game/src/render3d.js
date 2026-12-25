@@ -49,9 +49,9 @@ function building(ctx, cam, b) {
     project(cam, x + w / 2, h, z + d / 2), project(cam, x - w / 2, h, z + d / 2),
   ];
   if (c.some((p) => !p)) return;
-  poly(ctx, [c[1], c[2], c[6], c[5]], shade(colour, lit ? 0.78 : 0.45));
-  poly(ctx, [c[0], c[1], c[5], c[4]], shade(colour, lit ? 1.0 : 0.55));
-  poly(ctx, [c[4], c[5], c[6], c[7]], shade(colour, lit ? 1.18 : 0.7));
+  poly(ctx, [c[1], c[2], c[6], c[5]], shade(colour, lit ? 0.82 : 0.62));
+  poly(ctx, [c[0], c[1], c[5], c[4]], shade(colour, lit ? 1.02 : 0.72));
+  poly(ctx, [c[4], c[5], c[6], c[7]], shade(colour, lit ? 1.2 : 0.88));
   if (lit && c[0].k > 0.35) {
     ctx.fillStyle = 'rgba(255,214,120,0.95)';
     const cols = Math.max(1, Math.floor(w / 14)), rows = Math.max(1, Math.floor(h / 18));
@@ -299,7 +299,7 @@ function drawRoute(ctx, cam, pts, colour, widthM, dashed) {
   // Numbered ground badge where the route leaves the fork.
   const badge = sp[1] || sp[0];
   ctx.fillStyle = colour;
-  ctx.beginPath(); ctx.arc(badge.x, badge.y - 6, 15, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(badge.x, badge.y - 6, Math.min(15, Math.max(6, 22 * badge.k)), 0, 7); ctx.fill();
   ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3; ctx.stroke();
 }
 
