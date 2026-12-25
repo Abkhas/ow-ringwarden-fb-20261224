@@ -3,6 +3,7 @@
 // grade) freeze the same live state the player reaches in play, at 30-50%
 // progress: 9 of 12 districts lit after the pull, Sorn down 14 contracts.
 import { DISTRICTS } from './data.js';
+import { applyFork } from './rings.js';
 import { W, H, buildCity, drawWorld } from './render3d.js';
 import { drawCoverHud, drawChart, drawGrade, drawTramHud, drawMutationHud } from './hud.js';
 
@@ -72,28 +73,10 @@ function boardOrTalk() {
   }
 }
 
-// The priced fork, applied for real: coal, districts, contracts and the
-// Sorn gap all move, and a turned ring never turns back before the bell.
+// The priced fork, applied for real in rings.js: coal, districts,
+// contracts and the Sorn gap all move, permanently.
 function chooseFork(n) {
-  if (n === 1 && state.coal >= 2) {
-    state.coal -= 2;
-    let lit = 0;
-    state.districts.forEach((d) => { if (!d.lit && lit < 7) { d.lit = true; lit++; } });
-    const darkened = state.districts.find((d) => d.lit && d.name === 'Cinder Steps');
-    if (darkened && lit > 0) darkened.lit = false;
-    state.contractsYou += 14;
-    state.contractsSorn = Math.max(0, state.contractsSorn - 14);
-    state.sornGap += 180;
-    state.message = 'ONE PULL: districts light, trams reroute, Sorn loses 14 contracts.';
-  } else if (n === 2) {
-    state.sornGap -= 240;
-    const d = state.districts.find((x) => x.lit);
-    if (d) d.lit = false;
-    state.message = 'LONG STAIR: Sorn arrives first, a district goes dark.';
-  } else if (n === 3 && state.coal >= 5) {
-    state.coal -= 5;
-    state.message = 'BRIBE: the tollgate opens now; Sorn keeps your deposit.';
-  }
+  state.message = applyFork(state, n);
 }
 
 function step(dt) {

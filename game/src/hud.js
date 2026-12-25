@@ -2,6 +2,9 @@
 // grade and tram proofs. Every number comes from data.js tables or live
 // state, so cover, chart, footer and title can never disagree.
 import { WORLD, DISTRICTS, LANDMARKS, ROUTES, CONTRACTS, FORK, MODES, fractions, footerLine } from './data.js';
+import { MUTATION } from './rings.js';
+import { gapLabel, ledgerLabel, raceLabel } from './rival.js';
+import { activeContract } from './tasks.js';
 import { W, H, shade } from './render3d.js';
 
 function panel(ctx, x, y, w, h, fill = 'rgba(26,18,12,0.82)') {
@@ -125,9 +128,9 @@ export function drawChart(ctx, state) {
   text(ctx, "Sorn's former route", cx + 196, cy + 216, 18, '#0f6f6f', 'center');
   panel(ctx, 620, 118, 368, 150, 'rgba(255,251,240,0.95)');
   text(ctx, 'CONTRACT LEDGER', 640, 152, 22, '#5b3a1e');
-  text(ctx, `You ${state.contractsYou} · Sorn ${state.contractsSorn}`, 640, 188, 27, '#241708');
+  text(ctx, ledgerLabel(state), 640, 188, 27, '#241708');
   text(ctx, 'SORN -14 — your pull did it', 640, 220, 20, '#d64533');
-  text(ctx, `Race vs Sorn: ${state.raceW}W-${state.raceL}L`, 640, 248, 20, '#5b3a1e');
+  text(ctx, raceLabel(state), 640, 248, 20, '#5b3a1e');
   // Route planner: two priced ways to meet Bramm.
   panel(ctx, 620, 288, 368, 196, 'rgba(255,251,240,0.95)');
   text(ctx, `MEET BRAMM ${WORLD.meetBramm}`, 640, 324, 22, '#5b3a1e');
@@ -135,8 +138,8 @@ export function drawChart(ctx, state) {
   text(ctx, 'LONG STAIR FREE · 17:23', 640, 398, 23, '#0f6f6f');
   text(ctx, 'late: Sorn first, 1 dark', 640, 428, 20, '#d64533');
   text(ctx, 'OPENED ROAD 1 coal · 17:17', 640, 462, 23, '#b5651d');
-  text(ctx, `Lantern oil ${state.oil}% · Coal ${state.coal} · Contract: hang lanterns, 4 coal, bell expiry`,
-    36, 596, 21, '#5b3a1e');
+  text(ctx, `Lantern oil ${state.oil}% · Coal ${state.coal} · ${activeContract(state).label}`,
+    36, 596, 19, '#5b3a1e');
   ctx.fillStyle = 'rgba(26,18,12,0.88)'; ctx.fillRect(0, H - 38, W, 38);
   text(ctx, footerLine(), W / 2, H - 13, 17, '#ffd166', 'center');
 }
@@ -175,7 +178,7 @@ export function drawGrade(ctx, state) {
     `Landmarks charted ${fr.charted}/${fr.landmarks}`,
     `Contracts done ${fr.done}/${fr.contracts}`,
     `Priced routes proven crossable ${fr.proven}/${fr.routes}`,
-    `Coal left ${state.coal} · Race vs Sorn ${state.raceW}W-${state.raceL}L`,
+    `Coal left ${state.coal} · ${raceLabel(state)}`,
   ];
   rows.forEach((row, i) => text(ctx, row, 512, 338 + i * 34, 24, '#fff7e0', 'center'));
   text(ctx, 'Sorn lost 14 contracts to your pull. The ring stays turned.', 512, 500, 20, '#2ec4b6', 'center');
@@ -196,7 +199,7 @@ export function drawMutationHud(ctx, state) {
   ctx.fillStyle = 'rgba(26,18,12,0.9)';
   ctx.beginPath(); ctx.roundRect(-262, -52, 524, 100, 14); ctx.fill();
   ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3.5; ctx.stroke();
-  text(ctx, '13 min → 4 min', 0, 8, 52, '#9be7c4', 'center');
+  text(ctx, `${MUTATION.beforeMin} min → ${MUTATION.afterMin} min`, 0, 8, 52, '#9be7c4', 'center');
   text(ctx, 'BEFORE → AFTER · ROAD STAYS OPEN', 0, 38, 18, '#ffd166', 'center');
   ctx.restore();
   ctx.fillStyle = 'rgba(26,18,12,0.88)'; ctx.fillRect(0, H - 38, W, 38);
@@ -211,7 +214,7 @@ export function drawTramHud(ctx, state) {
   panel(ctx, 700, 14, 306, 96);
   text(ctx, `COAL ${state.coal} · 17:12`, 716, 54, 24, '#ffd166');
   text(ctx, 'W/S drive · E step off', 716, 86, 20, '#9be7c4');
-  text(ctx, `YOU ${state.sornGap} m AHEAD OF SORN`, 512, 150, 26, '#2ec4b6', 'center');
+  text(ctx, gapLabel(state), 512, 150, 26, '#2ec4b6', 'center');
   ctx.fillStyle = 'rgba(26,18,12,0.88)'; ctx.fillRect(0, H - 38, W, 38);
   text(ctx, footerLine(), W / 2, H - 13, 17, '#ffd166', 'center');
 }

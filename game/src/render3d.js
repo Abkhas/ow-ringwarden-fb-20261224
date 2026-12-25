@@ -3,6 +3,7 @@
 // opened road so the road, lit districts and Sorn's dashed former route
 // stream to the Festival Gate on the horizon in one frame.
 import { DISTRICTS, LANDMARKS, FORK } from './data.js';
+import { sornTramZ } from './rival.js';
 
 export const W = 1024, H = 640;
 
@@ -445,9 +446,9 @@ export function drawWorld(ctx, state, city, t) {
   }
   // Sorn's teal tram on his parallel route, Sorn himself aboard and
   // already behind: the rival is a driven vehicle in the scene, not a tag.
-  const sornTramZ = 238 + Math.sin(t * 0.7) * 6;
-  tram(ctx, cam, 208, sornTramZ, '#178582', null, 'TOLLGATE');
-  const sorn = figure(ctx, cam, 208, sornTramZ + 14, 24, '#0f6f6f', '#d9a066',
+  const rivalZ = sornTramZ(state, t);
+  tram(ctx, cam, 208, rivalZ, '#178582', null, 'TOLLGATE');
+  const sorn = figure(ctx, cam, 208, rivalZ + 14, 24, '#0f6f6f', '#d9a066',
     { baseY: 34, armUp: true, label: 'SORN' });
   drawDroppedFlag(ctx, cam, 152, 196);
   // Bramm the gatekeeper on his roadside platform, waving our tram
