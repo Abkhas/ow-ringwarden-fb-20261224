@@ -138,6 +138,14 @@ function figure(ctx, cam, x, z, height, cloak, skin, opts = {}) {
     { x: base.x + wpx * 0.22, y: top.y + hpx * 0.22 },
     { x: base.x - wpx * 0.22, y: top.y + hpx * 0.22 },
   ], cloak);
+  if (opts.halo) {
+    // The Warden's ring halo: his silhouette reads at any shrink.
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = Math.max(3, hpx * 0.045);
+    ctx.beginPath();
+    ctx.arc(base.x, top.y + hpx * 0.1, hpx * 0.17, 0, 7);
+    ctx.stroke();
+  }
   if (opts.sash) {
     ctx.strokeStyle = '#ffd166'; ctx.lineWidth = Math.max(3, hpx * 0.06);
     ctx.beginPath();
@@ -592,7 +600,7 @@ export function drawWorld(ctx, state, city, t) {
   // The drive label sits clear above the roof; WARDEN tags the figure.
   const ourTram = tram(ctx, cam, -18, state.tramZ, '#d64533', 'YOU DRIVE');
   const warden = figure(ctx, cam, -42, state.tramZ + 8, 30, '#6a3fb5', '#f0c297',
-    { baseY: 38, staff: true, sash: true, label: 'WARDEN' });
+    { baseY: 38, staff: true, sash: true, halo: true, label: 'WARDEN' });
   return { cam, bramm, sorn, warden, ourTram };
 }
 
