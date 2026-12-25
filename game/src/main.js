@@ -4,7 +4,7 @@
 // progress: 9 of 12 districts lit after the pull, Sorn down 14 contracts.
 import { DISTRICTS } from './data.js';
 import { W, H, buildCity, drawWorld } from './render3d.js';
-import { drawCoverHud, drawChart, drawGrade, drawTramHud } from './hud.js';
+import { drawCoverHud, drawChart, drawGrade, drawTramHud, drawMutationHud } from './hud.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -129,7 +129,8 @@ function frame(now) {
   else if (state.view === 'grade') drawGrade(ctx, state);
   else {
     drawWorld(ctx, state, city, t);
-    if (state.mode === 'TRAM' && shot === 'tram') drawTramHud(ctx, state);
+    if (shot === 'mutation') drawMutationHud(ctx, state);
+    else if (state.mode === 'TRAM' && shot === 'tram') drawTramHud(ctx, state);
     else drawCoverHud(ctx, state);
     if (state.message) {
       ctx.font = 'bold 20px system-ui, sans-serif';

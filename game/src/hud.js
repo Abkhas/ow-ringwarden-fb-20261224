@@ -203,6 +203,21 @@ export function drawGrade(ctx, state) {
   text(ctx, footerLine(), W / 2, H - 13, 17, '#ffd166', 'center');
 }
 
+// Mutation proof: the same junction after the ring turn. The opened road
+// stays open, the closed road stays closed, and the price collapse is the
+// giant element of the cell.
+export function drawMutationHud(ctx, state) {
+  panel(ctx, 18, 14, 700, 112);
+  text(ctx, 'THE RING TURNED 90° — ROAD STAYS OPEN', 34, 58, 30, '#ffd166');
+  text(ctx, 'Theatre Bend run: 13 min → 4 min · Sorn rerouted', 34, 94, 23);
+  panel(ctx, 742, 14, 264, 112);
+  text(ctx, 'BEFORE 13 min', 758, 58, 24, '#e07a5f');
+  text(ctx, 'AFTER 4 min', 758, 94, 28, '#9be7c4');
+  text(ctx, 'A TURNED RING NEVER TURNS BACK', 512, 168, 27, '#fff7e0', 'center');
+  ctx.fillStyle = 'rgba(26,18,12,0.88)'; ctx.fillRect(0, H - 38, W, 38);
+  text(ctx, footerLine(), W / 2, H - 12, 17, '#ffd166', 'center');
+}
+
 // Tram-riding proof overlay: destination, distance, fare, motion prompts.
 export function drawTramHud(ctx, state) {
   panel(ctx, 18, 14, 560, 96);
