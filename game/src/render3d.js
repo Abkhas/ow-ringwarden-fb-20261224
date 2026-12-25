@@ -512,11 +512,44 @@ export function drawWorld(ctx, state, city, t) {
       ctx.stroke();
     }
   }
-  // Citizen column streaming on the opened road, size-graded.
+  // Market stalls with striped awnings along the canal verge, crates and
+  // lantern strings: the district economy acting in the scene.
+  for (let i = 0; i < 5; i++) {
+    const x = 138 + (i % 2) * 26, z = 150 + i * 118;
+    const base = project(cam, x, 0, z);
+    const top = project(cam, x, 30, z);
+    if (!base || !top) continue;
+    const wpx = Math.max(10, 44 * base.k), hpx = base.y - top.y;
+    ctx.fillStyle = '#8c5a33';
+    ctx.fillRect(base.x - wpx / 2, top.y + hpx * 0.42, wpx, hpx * 0.58);
+    for (let sIdx = 0; sIdx < 4; sIdx++) {
+      ctx.fillStyle = sIdx % 2 ? '#f2c14e' : '#d64533';
+      const sx = base.x - wpx * 0.62 + sIdx * wpx * 0.31;
+      ctx.beginPath();
+      ctx.moveTo(sx, top.y + hpx * 0.42);
+      ctx.lineTo(sx + wpx * 0.31, top.y + hpx * 0.42);
+      ctx.lineTo(base.x + (sIdx - 1.5) * wpx * 0.2, top.y);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath(); ctx.arc(base.x, top.y + hpx * 0.55, Math.max(2, 4 * base.k), 0, 7); ctx.fill();
+  }
+  // Citizen column streaming on the opened road, size-graded, some
+  // carrying festival banners toward the gate.
   for (let i = 0; i < 16; i++) {
     const z = 120 + i * 44 + Math.sin(t * 1.4 + i) * 3;
     const x = 34 + Math.sin(i * 2.3) * 9;
-    figure(ctx, cam, x, z, 18, ['#c96f4a', '#7fb069', '#4e9aa8', '#e8a13c'][i % 4], '#e8b88a');
+    const f = figure(ctx, cam, x, z, 18,
+      ['#c96f4a', '#7fb069', '#4e9aa8', '#e8a13c'][i % 4], '#e8b88a',
+      i % 4 === 0 ? { staff: true } : {});
+    if (f && i % 4 === 0) {
+      ctx.fillStyle = ['#d64533', '#ffb703', '#2ec4b6'][i / 4 % 3 | 0];
+      ctx.beginPath();
+      ctx.moveTo(f.x + f.hpx * 0.24, f.y - f.hpx * 0.06);
+      ctx.lineTo(f.x + f.hpx * 0.78, f.y + f.hpx * 0.04);
+      ctx.lineTo(f.x + f.hpx * 0.24, f.y + f.hpx * 0.2);
+      ctx.closePath(); ctx.fill();
+    }
   }
   // Sorn's crew defecting across the fields to the opened road.
   for (let i = 0; i < 6; i++) {
