@@ -15,8 +15,11 @@ export function newState() {
   return {
     districts: DISTRICTS.map((d) => ({ ...d })),
     player: { x: -18, z: 8 },
-    cam: { x: 44, y: 40, z: -225, yaw: 0.0 },
-    tramZ: 0,
+    // Chase camera offset to the canal side and low, so the tram shows
+    // its front three-quarter, the Warden owns the foreground and the
+    // horizon landmarks stay in frame over his shoulder.
+    cam: { x: 86, y: 34, z: -238, yaw: 0.0 },
+    tramZ: 30,
     coal: 14,
     oil: 62,
     contractsYou: 45,
@@ -40,12 +43,15 @@ const keys = new Set();
 let dragging = false, lastX = 0;
 
 const shot = new URLSearchParams(location.search).get('shot');
+// The foreground Warden hauls the tram in the world view; the mutation
+// proof keeps its junction inset clear and the tram proof rides aboard.
+state.hero = shot !== 'mutation' && shot !== 'tram';
 if (shot === 'chart') state.view = 'chart';
 if (shot === 'grade') state.view = 'grade';
 if (shot === 'tram') {
   state.mode = 'TRAM'; state.tramZ = 40;
   state.player = { x: -8, z: 52 };
-  state.cam = { x: 72, y: 34, z: -178, yaw: -0.04 };
+  state.cam = { x: 98, y: 36, z: -208, yaw: 0.0 };
 }
 
 addEventListener('keydown', (e) => {

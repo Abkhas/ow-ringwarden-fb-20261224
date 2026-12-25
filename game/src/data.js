@@ -152,8 +152,9 @@ export function fractions(state) {
   };
 }
 
+// Short scale footer, one line, legible shrunk: area, districts, priced
+// routes and contracts, every count read from the tables above.
 export function footerLine() {
-  return `${WORLD.areaKm2} KM² · ${WORLD.rings} RINGS · ${DISTRICTS.length} DISTRICTS · ` +
-    `${LANDMARKS.length} LANDMARKS · ${ROUTES.length} PRICED ROUTES PROVEN CROSSABLE · ` +
-    `${CONTRACTS.length} CONTRACTS · 3 TRAMS`;
+  return `${WORLD.areaKm2} KM² · ${DISTRICTS.length} DISTRICTS · ` +
+    `${ROUTES.length} PRICED ROUTES · ${CONTRACTS.length} CONTRACTS`;
 }

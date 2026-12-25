@@ -31,12 +31,12 @@ export function drawCoverHud(ctx, state) {
   panel(ctx, 14, 12, 520, 46, 'rgba(26,18,12,0.66)');
   text(ctx, `${WORLD.bellIn} TO THE BELL · 3 DARK · ${fr.lit}/${fr.districts} LIT`,
     28, 43, 25, '#ffd166');
-  // Block 2: rival-loss stamp, grounded right, clear of the road centre
-  // and clear of the fork strip below it.
+  // Block 2: rival-loss stamp on the scene itself, lower-right over the
+  // canal grass, clear of the red tram and the fork strip below it.
   ctx.save();
-  ctx.translate(768, 468); ctx.rotate(-0.03);
+  ctx.translate(758, 452); ctx.rotate(-0.03);
   ctx.fillStyle = 'rgba(214,69,51,0.94)';
-  ctx.beginPath(); ctx.roundRect(-210, -34, 420, 66, 12); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-204, -33, 408, 64, 12); ctx.fill();
   ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3.5; ctx.stroke();
   text(ctx, 'SORN \u221214 CONTRACTS', 0, -2, 34, '#ffffff', 'center');
   text(ctx, `YOUR PULL DID IT · YOU +${state.sornGap} m`, 0, 24, 17, '#ffe9b0', 'center');
