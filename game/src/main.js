@@ -94,11 +94,18 @@ function step(dt) {
   state.player.x = Math.max(-420, Math.min(420, state.player.x));
   state.player.z = Math.max(-40, Math.min(940, state.player.z));
   state.tramZ = Math.max(-20, Math.min(860, state.tramZ));
+  if (state.mode === 'TRAM') {
+    // The Warden rides the rear rail: player position tracks the tram.
+    state.player.x = -42;
+    state.player.z = state.tramZ + 8;
+  }
   if (!shot) {
-    // The camera rides behind the action, framing the distance.
+    // Chase camera offset to the canal side, so the tram rides lower-left
+    // and the road, gate and rival stay in frame while driving.
     const focusZ = state.mode === 'TRAM' ? state.tramZ : state.player.z;
-    state.cam.z += ((focusZ - 124) - state.cam.z) * Math.min(1, dt * 2);
-    state.cam.x += ((state.player.x * 0.4 - 6) - state.cam.x) * Math.min(1, dt * 2);
+    state.cam.z += ((focusZ - 188) - state.cam.z) * Math.min(1, dt * 2);
+    state.cam.x += ((state.player.x + 76) - state.cam.x) * Math.min(1, dt * 2);
+    state.cam.y += (58 - state.cam.y) * Math.min(1, dt * 2);
   }
 }
 

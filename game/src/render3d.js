@@ -204,13 +204,13 @@ function tram(ctx, cam, x, z, colour, label, board = 'THEATRE BEND') {
     ctx.closePath(); ctx.fill();
   }
   // Motion lines streaming off the rear corners.
-  ctx.strokeStyle = 'rgba(255,247,224,0.75)';
+  ctx.strokeStyle = 'rgba(255,247,224,0.45)';
   ctx.lineCap = 'round';
   for (let i = 0; i < 5; i++) {
     const p0 = project(cam, x + (i % 2 ? 30 : -30), 14 + i * 10, z - 4);
-    const p1 = project(cam, x + (i % 2 ? 44 : -44), 12 + i * 10, z - 58 - i * 9);
+    const p1 = project(cam, x + (i % 2 ? 42 : -42), 12 + i * 10, z - 44 - i * 7);
     if (!p0 || !p1) continue;
-    ctx.lineWidth = Math.max(2, 4.5 * p0.k);
+    ctx.lineWidth = Math.max(1.5, 3 * p0.k);
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
   }
   // Dust wake boiling off the wheels.
@@ -312,6 +312,18 @@ export function drawWorld(ctx, state, city, t) {
   ctx.beginPath(); ctx.arc(820, 92, 44, 0, 7); ctx.fill();
   ctx.fillStyle = 'rgba(255,243,196,0.35)';
   ctx.beginPath(); ctx.arc(820, 92, 74, 0, 7); ctx.fill();
+  // Painterly clouds drifting over the ridges.
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  for (let i = 0; i < 7; i++) {
+    const cx0 = ((i * 211 + t * 7) % 1250) - 110;
+    const cy0 = 52 + (i % 3) * 44;
+    const s = 0.7 + (i % 4) * 0.22;
+    ctx.beginPath();
+    ctx.ellipse(cx0, cy0, 62 * s, 17 * s, 0, 0, 7);
+    ctx.ellipse(cx0 + 38 * s, cy0 + 5 * s, 44 * s, 14 * s, 0, 0, 7);
+    ctx.ellipse(cx0 - 40 * s, cy0 + 6 * s, 40 * s, 13 * s, 0, 0, 7);
+    ctx.fill();
+  }
   ridge(ctx, 252, '#9db8a4', 26, 3);
   ridge(ctx, 282, '#7fa383', 20, 7);
   // Birds crossing the horizon.
@@ -396,6 +408,32 @@ export function drawWorld(ctx, state, city, t) {
       ctx.lineTo(top.x, top.y + Math.max(10, 34 * base.k));
       ctx.closePath(); ctx.fill();
     });
+  }
+  // Festival bunting strung across the causeway, sagging between poles,
+  // shrinking toward the gate: the road itself is dressed for the bell.
+  for (let z = 285; z < 720; z += 130) {
+    const l = project(cam, -58, 36, z);
+    const r = project(cam, 58, 36, z);
+    if (!l || !r) continue;
+    const sag = 16 * l.k + 4;
+    ctx.strokeStyle = 'rgba(90,60,30,0.8)';
+    ctx.lineWidth = Math.max(1.2, 2 * l.k);
+    ctx.beginPath();
+    ctx.moveTo(l.x, l.y);
+    ctx.quadraticCurveTo((l.x + r.x) / 2, (l.y + r.y) / 2 + sag * 2, r.x, r.y);
+    ctx.stroke();
+    for (let i = 1; i < 9; i++) {
+      const tt = i / 9;
+      const bx = l.x + (r.x - l.x) * tt;
+      const by = l.y + (r.y - l.y) * tt + Math.sin(tt * Math.PI) * sag * 1.6;
+      const fs = Math.max(4, 15 * l.k);
+      ctx.fillStyle = ['#d64533', '#ffb703', '#2ec4b6', '#e07a5f'][(i + z / 130) % 4 | 0];
+      ctx.beginPath();
+      ctx.moveTo(bx - fs * 0.55, by);
+      ctx.lineTo(bx + fs * 0.55, by);
+      ctx.lineTo(bx, by + fs * 1.25);
+      ctx.closePath(); ctx.fill();
+    }
   }
   // Orchard trees: big layered canopies in the near fields, rows shrinking
   // to the horizon so the terrain reads alive at any shrink.
