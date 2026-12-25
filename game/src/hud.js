@@ -99,12 +99,17 @@ export function drawChart(ctx, state) {
       : route.mode === 'OPENED ROAD' ? 'rgba(255,183,3,0.8)' : 'rgba(90,120,90,0.4)';
     ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
   });
+  // Labels pushed radially outward from the chart centre so neighbours
+  // never collide; dark districts keep their DARK tag inside the node.
   state.districts.forEach((d) => {
     const p = polar(cx, cy, scale, d);
     ctx.fillStyle = d.lit ? d.hue : '#3a3f4a';
     ctx.beginPath(); ctx.arc(p.x, p.y, 17, 0, 7); ctx.fill();
     ctx.strokeStyle = '#5b3a1e'; ctx.lineWidth = 2.5; ctx.stroke();
-    text(ctx, d.name, p.x, p.y - 24, 16, d.lit ? '#5b3a1e' : '#3a3f4a', 'center');
+    const dx = p.x - cx, dy = p.y - cy;
+    const len = Math.hypot(dx, dy) || 1;
+    const lx = p.x + (dx / len) * 34, ly = p.y + (dy / len) * 30 + 5;
+    text(ctx, d.name, lx, ly, 16, d.lit ? '#5b3a1e' : '#3a3f4a', 'center');
     if (!d.lit) text(ctx, 'DARK', p.x, p.y + 6, 13, '#fff', 'center');
   });
   LANDMARKS.forEach((l) => {
@@ -157,10 +162,14 @@ export function drawGrade(ctx, state) {
       for (let j = 0; j < 6; j++) ctx.fillRect(i * 40 + 6 + (j % 3) * 12, H - 60 - j * 26, 6, 8);
     }
   }
-  panel(ctx, 212, 56, 600, 430, 'rgba(24,18,34,0.9)');
-  text(ctx, 'THE FESTIVAL BELL — GRADE', 512, 116, 36, '#ffd166', 'center');
+  panel(ctx, 192, 44, 640, 472, 'rgba(24,18,34,0.9)');
+  text(ctx, 'THE FESTIVAL BELL — GRADE', 512, 104, 36, '#ffd166', 'center');
   ctx.font = 'bold 120px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillStyle = '#ffb703'; ctx.fillText('A-', 512, 248);
+  ctx.fillStyle = '#ffb703'; ctx.fillText('A-', 512, 232);
+  // Completion fractions as one giant row first, detail beneath.
+  text(ctx, `${fr.lit}/${fr.districts} · ${fr.charted}/${fr.landmarks} · ` +
+    `${fr.done}/${fr.contracts} · ${fr.proven}/${fr.routes}`,
+    512, 292, 40, '#9be7c4', 'center');
   const rows = [
     `Districts lit ${fr.lit}/${fr.districts}`,
     `Landmarks charted ${fr.charted}/${fr.landmarks}`,
@@ -168,8 +177,8 @@ export function drawGrade(ctx, state) {
     `Priced routes proven crossable ${fr.proven}/${fr.routes}`,
     `Coal left ${state.coal} · Race vs Sorn ${state.raceW}W-${state.raceL}L`,
   ];
-  rows.forEach((row, i) => text(ctx, row, 512, 300 + i * 38, 26, '#fff7e0', 'center'));
-  text(ctx, 'Sorn lost 14 contracts to your pull. The ring stays turned.', 512, 496, 21, '#2ec4b6', 'center');
+  rows.forEach((row, i) => text(ctx, row, 512, 338 + i * 34, 24, '#fff7e0', 'center'));
+  text(ctx, 'Sorn lost 14 contracts to your pull. The ring stays turned.', 512, 500, 20, '#2ec4b6', 'center');
   ctx.fillStyle = 'rgba(26,18,12,0.88)'; ctx.fillRect(0, H - 38, W, 38);
   text(ctx, footerLine(), W / 2, H - 13, 17, '#ffd166', 'center');
 }
@@ -178,13 +187,18 @@ export function drawGrade(ctx, state) {
 // stays open, the closed road stays closed, and the price collapse is the
 // giant element of the cell.
 export function drawMutationHud(ctx, state) {
-  panel(ctx, 18, 14, 700, 112);
-  text(ctx, 'THE RING TURNED 90° — ROAD STAYS OPEN', 34, 58, 30, '#ffd166');
-  text(ctx, 'Theatre Bend run: 13 min → 4 min · Sorn rerouted', 34, 94, 23);
-  panel(ctx, 742, 14, 264, 112);
-  text(ctx, 'BEFORE 13 min', 758, 58, 24, '#e07a5f');
-  text(ctx, 'AFTER 4 min', 758, 94, 28, '#9be7c4');
-  text(ctx, 'A TURNED RING NEVER TURNS BACK', 512, 168, 27, '#fff7e0', 'center');
+  panel(ctx, 18, 14, 640, 92);
+  text(ctx, 'THE RING TURNED 90° — ROAD STAYS OPEN', 34, 54, 29, '#ffd166');
+  text(ctx, 'Theatre Bend run · Sorn rerouted · never turns back', 34, 86, 20);
+  // The price collapse is the giant element, readable shrunk.
+  ctx.save();
+  ctx.translate(700, 500); ctx.rotate(-0.03);
+  ctx.fillStyle = 'rgba(26,18,12,0.9)';
+  ctx.beginPath(); ctx.roundRect(-262, -52, 524, 100, 14); ctx.fill();
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3.5; ctx.stroke();
+  text(ctx, '13 min → 4 min', 0, 8, 52, '#9be7c4', 'center');
+  text(ctx, 'BEFORE → AFTER · ROAD STAYS OPEN', 0, 38, 18, '#ffd166', 'center');
+  ctx.restore();
   ctx.fillStyle = 'rgba(26,18,12,0.88)'; ctx.fillRect(0, H - 38, W, 38);
   text(ctx, footerLine(), W / 2, H - 12, 17, '#ffd166', 'center');
 }

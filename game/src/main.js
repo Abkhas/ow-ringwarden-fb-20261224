@@ -13,7 +13,7 @@ export function newState() {
   return {
     districts: DISTRICTS.map((d) => ({ ...d })),
     player: { x: -18, z: 8 },
-    cam: { x: -72, y: 54, z: -172, yaw: -0.11 },
+    cam: { x: 58, y: 58, z: -188, yaw: 0.03 },
     tramZ: 0,
     coal: 14,
     oil: 62,

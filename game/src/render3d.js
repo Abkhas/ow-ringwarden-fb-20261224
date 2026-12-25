@@ -206,10 +206,10 @@ function tram(ctx, cam, x, z, colour, label) {
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
   }
   // Dust wake boiling off the wheels.
-  ctx.fillStyle = 'rgba(243,224,186,0.4)';
+  ctx.fillStyle = 'rgba(243,224,186,0.28)';
   for (let i = 0; i < 9; i++) {
     const p = project(cam, x + (i - 4) * 8, 3 + i * 2.4, z - 10 - i * 12);
-    if (p) { ctx.beginPath(); ctx.arc(p.x, p.y, (6 + i * 3.4) * Math.min(1.6, p.k), 0, 7); ctx.fill(); }
+    if (p) { ctx.beginPath(); ctx.arc(p.x, p.y, Math.min(26, (6 + i * 3.4) * Math.min(1.3, p.k)), 0, 7); ctx.fill(); }
   }
   poly(ctx, [c[1], c[2], c[6], c[5]], shade(colour, 0.82));
   poly(ctx, [c[0], c[1], c[5], c[4]], shade(colour, 1.05));
@@ -319,9 +319,9 @@ export function drawWorld(ctx, state, city, t) {
 
   // The three priced routes drawn on the terrain, fork colours, converging
   // on the Festival Gate; route 1 is the opened lit road itself.
-  drawRoute(ctx, cam, [[-46, -40], [-30, 260], [-14, 560], [0, 770]], FORK[0].colour, 26, false, '1');
-  drawRoute(ctx, cam, [[330, -30], [300, 280], [170, 540], [26, 770]], FORK[1].colour, 15, true, '2');
-  drawRoute(ctx, cam, [[-380, -20], [-330, 300], [-180, 560], [-26, 770]], FORK[2].colour, 15, true, '3');
+  drawRoute(ctx, cam, [[-46, -40], [-30, 260], [-14, 560], [0, 770]], FORK[0].colour, 26, false, '1', [24, 330]);
+  drawRoute(ctx, cam, [[330, -30], [300, 280], [170, 540], [26, 770]], FORK[1].colour, 15, true, '2', [292, 210]);
+  drawRoute(ctx, cam, [[-380, -20], [-330, 300], [-180, 560], [-26, 770]], FORK[2].colour, 15, true, '3', [-318, 215]);
   // Sorn's dashed former route, dying in the sun at the right edge.
   drawRoute(ctx, cam, [[210, 60], [330, 340], [470, 620], [620, 860]], 'rgba(20,120,120,0.75)', 10, true);
   // The opened road surface with centreline dashes shrinking with distance.
@@ -369,11 +369,11 @@ export function drawWorld(ctx, state, city, t) {
   // Orchard trees: big layered canopies in the near fields, rows shrinking
   // to the horizon so the terrain reads alive at any shrink.
   for (let i = 0; i < 64; i++) {
-    const x = (i % 2 ? 1 : -1) * (125 + (i * 67) % 560);
-    const z = 6 + (i * 89) % 860;
-    if (x > 55 && x < 135) continue; // keep the canal clear
+    const x = (i % 2 ? 1 : -1) * (150 + (i * 67) % 560);
+    const z = 90 + (i * 89) % 780;
+    if (x > 55 && x < 145) continue; // keep the canal clear
     const base = project(cam, x, 0, z);
-    const top = project(cam, x, 38, z);
+    const top = project(cam, x, 32, z);
     if (!base || !top) continue;
     ctx.fillStyle = 'rgba(60,80,30,0.35)';
     ctx.beginPath();
@@ -381,7 +381,7 @@ export function drawWorld(ctx, state, city, t) {
     ctx.fill();
     ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = Math.max(1.5, 5 * base.k);
     ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y); ctx.stroke();
-    const cr = Math.max(5, 34 * base.k);
+    const cr = Math.min(42, Math.max(5, 30 * base.k));
     ctx.fillStyle = i % 3 ? '#5f9e46' : '#86b84a';
     ctx.beginPath(); ctx.arc(top.x, top.y, cr, 0, 7); ctx.fill();
     ctx.fillStyle = i % 3 ? '#79b657' : '#a4c95e';
@@ -415,20 +415,20 @@ export function drawWorld(ctx, state, city, t) {
   }
   // Sorn's teal tram on his parallel route, Sorn himself aboard and
   // already behind: the rival is a driven vehicle in the scene, not a tag.
-  const sornTramZ = 252 + Math.sin(t * 0.7) * 6;
-  tram(ctx, cam, 168, sornTramZ, '#178582', 'SORN');
-  const sorn = figure(ctx, cam, 168, sornTramZ + 14, 24, '#0f6f6f', '#d9a066',
+  const sornTramZ = 285 + Math.sin(t * 0.7) * 6;
+  tram(ctx, cam, 188, sornTramZ, '#178582', 'SORN');
+  const sorn = figure(ctx, cam, 188, sornTramZ + 14, 24, '#0f6f6f', '#d9a066',
     { baseY: 34, armUp: true });
-  drawDroppedFlag(ctx, cam, 138, 196);
-  // Bramm the gatekeeper on his roadside platform, waving our tram
+  drawDroppedFlag(ctx, cam, 152, 218);
+  // Bramm the gatekeeper on his canal-side platform, waving our tram
   // through the ring gate he keeps: second acting character, in-world.
-  const bramm = figure(ctx, cam, 58, 74, 25, '#8c4a2f', '#f0c297',
+  const bramm = figure(ctx, cam, 132, 108, 25, '#8c4a2f', '#f0c297',
     { armUp: true, label: 'BRAMM' });
   // Our tram, the cover hero: fills the lower third, driving toward the
   // Festival Gate, the Warden aboard at the rear rail with his staff.
-  const ourTram = tram(ctx, cam, -18, state.tramZ, '#d64533', 'YOU DRIVE · THEATRE BEND 640 m');
-  const warden = figure(ctx, cam, -18, state.tramZ + 10, 27, '#5b3a8c', '#f0c297',
-    { baseY: 36, staff: true, label: 'WARDEN' });
+  const ourTram = tram(ctx, cam, -18, state.tramZ, '#d64533', 'YOU DRIVE → 640 m');
+  const warden = figure(ctx, cam, -34, state.tramZ + 8, 30, '#5b3a8c', '#f0c297',
+    { baseY: 38, staff: true, label: 'WARDEN' });
   return { cam, bramm, sorn, warden, ourTram };
 }
 
@@ -441,7 +441,7 @@ function ridge(ctx, baseY, colour, amp, phase) {
   ctx.lineTo(W, baseY + 60); ctx.closePath(); ctx.fill();
 }
 
-function drawRoute(ctx, cam, pts, colour, widthM, dashed, badgeNo) {
+function drawRoute(ctx, cam, pts, colour, widthM, dashed, badgeNo, badgePt) {
   const sp = pts.map(([x, z]) => project(cam, x, 0.4, z)).filter(Boolean);
   if (sp.length < 2) return;
   ctx.strokeStyle = colour;
@@ -455,7 +455,7 @@ function drawRoute(ctx, cam, pts, colour, widthM, dashed, badgeNo) {
   // Numbered ground badge where the route leaves the fork, matching the
   // numbered fork panel so colour + number tie panel to terrain.
   if (!badgeNo) return;
-  const badge = sp[1] || sp[0];
+  const badge = (badgePt && project(cam, badgePt[0], 0.4, badgePt[1])) || sp[1] || sp[0];
   const br = Math.min(19, Math.max(9, 26 * badge.k));
   ctx.fillStyle = colour;
   ctx.beginPath(); ctx.arc(badge.x, badge.y - 10, br, 0, 7); ctx.fill();
@@ -478,11 +478,26 @@ function drawLandmarkSilhouettes(ctx, cam, state) {
     const base = project(cam, s.x, 0, s.z);
     const top = project(cam, s.x, s.h, s.z);
     if (!base || !top) return;
-    const wpx = Math.max(14, 90 * base.k);
-    ctx.fillStyle = '#7a5c3e';
-    ctx.fillRect(base.x - wpx / 2, top.y, wpx, base.y - top.y);
-    ctx.fillStyle = '#a9744f';
-    ctx.fillRect(base.x - wpx / 2, top.y, wpx * 0.45, base.y - top.y);
+    const wpx = Math.max(14, 78 * base.k);
+    const tower = { bell: '#e8d9b0', mill: '#f0e2c0', arch: '#c97b4a', dome: '#d9e6dd' }[s.kind];
+    // Tapered tower with a sunlit face, never a brown slab.
+    poly(ctx, [
+      { x: base.x - wpx / 2, y: base.y }, { x: base.x + wpx / 2, y: base.y },
+      { x: base.x + wpx * 0.34, y: top.y }, { x: base.x - wpx * 0.34, y: top.y },
+    ], tower);
+    poly(ctx, [
+      { x: base.x - wpx / 2, y: base.y }, { x: base.x - wpx * 0.05, y: base.y },
+      { x: base.x - wpx * 0.05, y: top.y }, { x: base.x - wpx * 0.34, y: top.y },
+    ], shade(tower, 0.82));
+    if (s.kind === 'arch') {
+      // The arch opening itself, sky showing through.
+      ctx.fillStyle = '#cdeac0';
+      ctx.beginPath();
+      ctx.arc(base.x, base.y - (base.y - top.y) * 0.42, wpx * 0.3, Math.PI, 0);
+      ctx.lineTo(base.x + wpx * 0.3, base.y);
+      ctx.lineTo(base.x - wpx * 0.3, base.y);
+      ctx.closePath(); ctx.fill();
+    }
     if (s.kind === 'bell') {
       ctx.fillStyle = '#f2c14e';
       ctx.beginPath();
@@ -516,9 +531,9 @@ function drawLandmarkSilhouettes(ctx, cam, state) {
 // the shape that must survive the shrink to 384px wide.
 function drawGate(ctx, cam, t) {
   const l = project(cam, -96, 0, 770), r = project(cam, 96, 0, 770);
-  const lt = project(cam, -96, 300, 770), rt = project(cam, 96, 300, 770);
+  const lt = project(cam, -96, 288, 770), rt = project(cam, 96, 288, 770);
   if (!l || !r || !lt || !rt) return;
-  const cx = (l.x + r.x) / 2, topY = lt.y - 58;
+  const cx = (l.x + r.x) / 2, topY = lt.y - 44;
   // The great ring itself, standing on the arch, slowly turning.
   ctx.strokeStyle = '#b5651d';
   ctx.lineWidth = Math.max(7, 17 * l.k);
