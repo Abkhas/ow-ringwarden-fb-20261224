@@ -27,6 +27,9 @@ Chrome. No network, no build step.
 ## Layout
 
 - `game/src/data.js` — district, landmark, street, route and contract tables
+- `game/src/rings.js` — ring turns: the priced fork applied to live state
+- `game/src/rival.js` — Sorn's gap, ledger and tram position
+- `game/src/tasks.js` — the active festival contract and its progress
 - `game/src/render3d.js` — the 3D world renderer
 - `game/src/hud.js` — cover HUD, fork signs, chart, grade screen
 - `game/src/main.js` — state, input and the game loop

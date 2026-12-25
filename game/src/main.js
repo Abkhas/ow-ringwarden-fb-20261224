@@ -26,6 +26,8 @@ export function newState() {
     mode: 'FOOT',
     view: 'world',
     pulled: true,
+    bellSec: 462,
+    arrivedBend: false,
     horizonLabels: [],
     message: '',
   };
@@ -80,6 +82,11 @@ function chooseFork(n) {
 }
 
 function step(dt) {
+  if (!shot && state.view === 'world') {
+    // The festival bell counts down in play; at zero the day is graded.
+    state.bellSec = Math.max(0, state.bellSec - dt);
+    if (state.bellSec === 0) state.view = 'grade';
+  }
   const speed = state.mode === 'TRAM' ? 90 : 42;
   if (keys.has('w')) {
     if (state.mode === 'TRAM') state.tramZ += speed * dt;
@@ -94,6 +101,15 @@ function step(dt) {
   state.player.x = Math.max(-420, Math.min(420, state.player.x));
   state.player.z = Math.max(-40, Math.min(940, state.player.z));
   state.tramZ = Math.max(-20, Math.min(860, state.tramZ));
+  if (!state.arrivedBend && state.tramZ >= 640) {
+    // Driving the opened road home: Theatre Bend pays out, Sorn is beaten
+    // to the bend his rerouted tram can no longer reach first.
+    state.arrivedBend = true;
+    state.coal += 4;
+    state.contractsYou += 1;
+    state.raceW += 1;
+    state.message = 'THEATRE BEND — contract paid +4 coal. You beat Sorn to the bend.';
+  }
   if (state.mode === 'TRAM') {
     // The Warden rides the rear rail: player position tracks the tram.
     state.player.x = -42;
