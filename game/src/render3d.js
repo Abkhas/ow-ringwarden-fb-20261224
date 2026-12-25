@@ -608,11 +608,13 @@ export function drawWorld(ctx, state, city, t) {
   // City fabric, far to near.
   city.forEach((b) => building(ctx, cam, b));
   // Horizon haze band: air between viewer and gate.
-  const haze = ctx.createLinearGradient(0, 214, 0, 340);
-  haze.addColorStop(0, 'rgba(255,227,163,0)');
-  haze.addColorStop(0.55, 'rgba(255,227,163,0.34)');
-  haze.addColorStop(1, 'rgba(255,227,163,0)');
-  ctx.fillStyle = haze; ctx.fillRect(0, 214, W, 126);
+  const haze = ctx.createLinearGradient(0, 200, 0, 500);
+  haze.addColorStop(0, 'rgba(201,208,196,0.10)');
+  haze.addColorStop(0.35, 'rgba(201,208,196,0.52)');
+  haze.addColorStop(0.46, 'rgba(201,208,196,0.58)');
+  haze.addColorStop(0.66, 'rgba(201,208,196,0.26)');
+  haze.addColorStop(1, 'rgba(201,208,196,0)');
+  ctx.fillStyle = haze; ctx.fillRect(0, 200, W, 300);
   // Horizon landmark silhouettes with their distance labels restored:
   // Great Bell and the Windmill of Hours prove the world's scale.
   drawLandmarkSilhouettes(ctx, cam, state);
