@@ -31,7 +31,7 @@ export function drawCoverHud(ctx, state) {
   // Block 3: one merged chip — progress, coal, clock, modes, Sorn gap.
   panel(ctx, 640, 12, 370, 100);
   text(ctx, `${fr.lit} of ${fr.districts} districts lit`, 656, 46, 25, '#ffd166');
-  text(ctx, `+${state.sornGap} m vs SORN`, 902, 46, 18, '#2ec4b6');
+  text(ctx, `+${state.sornGap}m SORN`, 892, 46, 16, '#2ec4b6');
   text(ctx, `COAL ${state.coal} · 17:12 · meet Bramm ${WORLD.meetBramm}`, 656, 74, 18);
   text(ctx, `${MODES.join(' · ')}`, 656, 99, 17, '#9be7c4');
 
