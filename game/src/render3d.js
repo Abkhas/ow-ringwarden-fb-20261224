@@ -551,6 +551,27 @@ export function drawWorld(ctx, state, city, t) {
       ctx.closePath(); ctx.fill();
     }
   }
+  // District signposts along the causeway, names and distances pulling
+  // the eye forward ring by ring.
+  const signs = [
+    { x: -132, z: 400, label: 'THEATRE BEND 640 m', colour: '#ffb703' },
+    { x: 128, z: 470, label: 'CANAL MOUTH 880 m', colour: '#2ec4b6' },
+  ];
+  signs.forEach((s) => {
+    const base = project(cam, s.x, 0, s.z);
+    const top = project(cam, s.x, 34, s.z);
+    if (!base || !top) return;
+    ctx.strokeStyle = '#5b4632';
+    ctx.lineWidth = Math.max(2, 4.5 * base.k);
+    ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y); ctx.stroke();
+    ctx.font = `bold ${Math.max(11, Math.min(19, 11 * base.k))}px system-ui, sans-serif`;
+    const w = ctx.measureText(s.label).width + 18;
+    ctx.fillStyle = s.colour;
+    ctx.beginPath(); ctx.roundRect(top.x - w / 2, top.y - 26, w, 27, 6); ctx.fill();
+    ctx.strokeStyle = '#5b4632'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#241708'; ctx.textAlign = 'center';
+    ctx.fillText(s.label, top.x, top.y - 7);
+  });
   // Sorn's crew defecting across the fields to the opened road.
   for (let i = 0; i < 6; i++) {
     figure(ctx, cam, 210 - i * 26, 250 + i * 38, 18, '#2e8b8b', '#d9a066');
