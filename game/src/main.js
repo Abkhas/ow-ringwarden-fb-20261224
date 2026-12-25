@@ -5,8 +5,9 @@
 import { DISTRICTS, LANDMARKS } from './data.js';
 import { applyFork } from './rings.js';
 import { chartNearby } from './tasks.js';
-import { W, H, buildCity, drawWorld } from './render3d.js';
-import { drawCoverHud, drawChart, drawGrade, drawTramHud, drawMutationHud } from './hud.js';
+import { W, H, buildCity } from './render3d.js';
+import { drawHighWorld } from './highwarden.js';
+import { drawCoverHud, drawChart, drawGrade, drawTraversalHud, drawMutationHud } from './hud.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -34,6 +35,8 @@ export function newState() {
     arrivedBend: false,
     horizonLabels: [],
     message: '',
+    lanterns: 31,
+    crossing: 0,
   };
 }
 
@@ -45,14 +48,10 @@ let dragging = false, lastX = 0;
 const shot = new URLSearchParams(location.search).get('shot');
 // The foreground Warden hauls the tram in the world view; the mutation
 // proof keeps its junction inset clear and the tram proof rides aboard.
-state.hero = shot !== 'mutation' && shot !== 'tram';
+state.hero = true;
 if (shot === 'chart') state.view = 'chart';
 if (shot === 'grade') state.view = 'grade';
-if (shot === 'tram') {
-  state.mode = 'TRAM'; state.tramZ = 40;
-  state.player = { x: -8, z: 52 };
-  state.cam = { x: 22, y: 54, z: -238, yaw: 0.0 };
-}
+if (shot === 'tram') { state.mode = 'ZIPLINE'; state.crossing = 3; }
 
 addEventListener('keydown', (e) => {
   keys.add(e.key.toLowerCase());
@@ -72,6 +71,11 @@ addEventListener('pointermove', (e) => {
 
 // E boards the tram (or steps off); near Bramm it opens his dialogue line.
 function boardOrTalk() {
+  if (state.lanterns < 48 && state.mode === 'FOOT') {
+    state.lanterns += 1;
+    state.message = `Lantern lit on the roof — ${state.lanterns}/48 found.`;
+    return;
+  }
   if (state.mode === 'TRAM') {
     state.mode = 'FOOT';
     state.message = 'You step off at the ring bridge.';
@@ -87,6 +91,8 @@ function boardOrTalk() {
 // contracts and the Sorn gap all move, permanently.
 function chooseFork(n) {
   state.message = applyFork(state, n);
+  state.crossing = n;
+  state.mode = n === 1 ? 'BRIDGE' : n === 2 ? 'STAIR' : 'ZIPLINE';
 }
 
 function step(dt) {
@@ -95,7 +101,11 @@ function step(dt) {
     state.bellSec = Math.max(0, state.bellSec - dt);
     if (state.bellSec === 0) state.view = 'grade';
   }
-  const speed = state.mode === 'TRAM' ? 90 : 42;
+  const speed = state.mode === 'TRAM' ? 90 : state.mode === 'ZIPLINE' ? 120 : 42;
+  if (['BRIDGE', 'STAIR', 'ZIPLINE'].includes(state.mode)) {
+    state.player.z += speed * dt;
+    if (state.player.z > 640) { state.mode = 'FOOT'; state.message = 'Bell tower roof reached — deliver the bell-cake.'; }
+  }
   if (keys.has('w')) {
     if (state.mode === 'TRAM') state.tramZ += speed * dt;
     else state.player.z += speed * dt;
@@ -146,9 +156,11 @@ function frame(now) {
   if (state.view === 'chart') drawChart(ctx, state);
   else if (state.view === 'grade') drawGrade(ctx, state);
   else {
-    drawWorld(ctx, state, city, t);
+    const variant = shot === 'mutation' ? 'mutation'
+      : (shot === 'tram' || state.mode === 'ZIPLINE') ? 'zipline' : 'cover';
+    drawHighWorld(ctx, state, t, variant);
     if (shot === 'mutation') drawMutationHud(ctx, state);
-    else if (state.mode === 'TRAM' && shot === 'tram') drawTramHud(ctx, state);
+    else if (variant === 'zipline') drawTraversalHud(ctx, state);
     else drawCoverHud(ctx, state);
     if (state.message) {
       ctx.font = 'bold 20px system-ui, sans-serif';

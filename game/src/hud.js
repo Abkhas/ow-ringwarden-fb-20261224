@@ -31,36 +31,35 @@ export function drawCoverHud(ctx, state) {
   // Minimap is a graphic inset matching the causeway in view.
   panel(ctx, 14, 12, 560, 56, 'rgba(26,18,12,0.68)');
   text(ctx, 'DELIVER THE BELL-CAKE \u00b7 640 m', 28, 39, 26, '#ffd166');
-  text(ctx, `SORN 1:37 BEHIND \u00b7 BELL ${WORLD.bellIn} \u00b7 ${fr.lit}/${fr.districts} LIT`, 28, 61, 16, '#fff7e0');
+  text(ctx, `SORN 1:37 BEHIND \u00b7 BELL ${fr.lit}/${fr.districts} LIT \u00b7 LANTERNS ${fr.charted}/${fr.landmarks}`, 28, 61, 16, '#fff7e0');
   // Minimap inset: rings + converging causeway + canal, warden/bell dots.
-  panel(ctx, 892, 12, 118, 90, 'rgba(247,234,210,0.85)');
+  panel(ctx, 892, 12, 118, 90, 'rgba(247,234,210,0.88)');
   ctx.save(); ctx.beginPath(); ctx.roundRect(896, 16, 110, 82, 10); ctx.clip();
-  ctx.fillStyle = '#cfe0a8'; ctx.fillRect(896, 16, 110, 82);
-  ctx.strokeStyle = '#8fb8c9'; ctx.lineWidth = 7;
-  [46, 32, 19].forEach((r) => { ctx.beginPath(); ctx.arc(951, 30, r, 0.15, Math.PI - 0.15); ctx.stroke(); });
-  ctx.strokeStyle = '#e8cf9a'; ctx.lineWidth = 11;
-  ctx.beginPath(); ctx.moveTo(951, 100); ctx.lineTo(951, 28); ctx.stroke();
-  ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(951, 100); ctx.lineTo(951, 28); ctx.stroke();
-  ctx.strokeStyle = 'rgba(43,120,150,0.9)'; ctx.lineWidth = 6;
-  ctx.beginPath(); ctx.moveTo(970, 100); ctx.quadraticCurveTo(978, 62, 960, 30); ctx.stroke();
-  ctx.strokeStyle = FORK[1].colour; ctx.lineWidth = 4; ctx.setLineDash([6, 5]);
-  ctx.beginPath(); ctx.moveTo(958, 96); ctx.quadraticCurveTo(992, 58, 955, 32); ctx.stroke();
+  ctx.fillStyle = '#bcd8e8'; ctx.fillRect(896, 16, 110, 34);
+  ctx.fillStyle = '#a9c98e'; ctx.fillRect(896, 50, 110, 48);
+  // Rooftops below, bell tower upper-right: same diagonal as the view.
+  ctx.fillStyle = '#c96f4a'; ctx.beginPath(); ctx.moveTo(896, 98); ctx.lineTo(958, 98); ctx.lineTo(946, 74); ctx.lineTo(902, 70); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#4e7d8a'; ctx.beginPath(); ctx.moveTo(972, 98); ctx.lineTo(1006, 98); ctx.lineTo(1000, 76); ctx.lineTo(978, 74); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.moveTo(962, 58); ctx.lineTo(982, 58); ctx.lineTo(976, 30); ctx.lineTo(968, 30); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(940, 84); ctx.quadraticCurveTo(956, 68, 970, 56); ctx.stroke();
+  ctx.strokeStyle = FORK[1].colour; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(946, 88); ctx.lineTo(968, 52); ctx.stroke();
   ctx.strokeStyle = FORK[2].colour;
-  ctx.beginPath(); ctx.moveTo(944, 96); ctx.quadraticCurveTo(912, 58, 947, 32); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#6a3fb5'; ctx.beginPath(); ctx.arc(951, 90, 5, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(934, 78); ctx.quadraticCurveTo(962, 86, 990, 80); ctx.stroke();
+  ctx.fillStyle = '#6a3fb5'; ctx.beginPath(); ctx.arc(934, 84, 5.5, 0, 7); ctx.fill();
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(951, 30, 6, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0f6f6f'; ctx.beginPath(); ctx.arc(990, 84, 5, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(972, 36, 6, 0, 7); ctx.fill(); ctx.stroke();
   ctx.restore();
   // Giant loss over lower-right ground, clear of horizon/mid-ground.
   ctx.save();
-  ctx.translate(778, 470); ctx.rotate(-0.03);
+  ctx.translate(872, 526); ctx.rotate(-0.02);
   ctx.fillStyle = 'rgba(214,69,51,0.94)';
-  ctx.beginPath(); ctx.roundRect(-188, -30, 376, 60, 12); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-142, -22, 284, 44, 12); ctx.fill();
   ctx.strokeStyle = '#fff7e0'; ctx.lineWidth = 3.5; ctx.stroke();
-  text(ctx, 'SORN \u221214 CONTRACTS', 0, -1, 32, '#ffffff', 'center');
-  text(ctx, `YOUR PULL DID IT \u00b7 YOU +${state.sornGap} m`, 0, 22, 16, '#ffe9b0', 'center');
+  text(ctx, 'SORN \u221214 CONTRACTS', 0, -2, 24, '#ffffff', 'center');
+  text(ctx, `YOUR PULL DID IT \u00b7 YOU +${state.sornGap} m`, 0, 18, 15, '#ffe9b0', 'center');
   ctx.restore();
   // One slim strip: priced fork tied to ground badges + scale footer.
   panel(ctx, 10, 552, 1004, 78, 'rgba(26,18,12,0.82)');
@@ -290,6 +289,19 @@ export function drawTramHud(ctx, state) {
   panel(ctx, 700, 14, 306, 96);
   text(ctx, `COAL ${state.coal} · 17:12`, 716, 54, 24, '#ffd166');
   text(ctx, 'W/S drive · E step off', 716, 86, 20, '#9be7c4');
+  text(ctx, gapLabel(state), 512, 150, 26, '#2ec4b6', 'center');
+  ctx.fillStyle = 'rgba(26,18,12,0.88)'; ctx.fillRect(0, H - 38, W, 38);
+  text(ctx, footerLine(), W / 2, H - 13, 17, '#ffd166', 'center');
+}
+
+// Zipline traversal proof: mid-crossing over districts, Sorn lane right.
+export function drawTraversalHud(ctx, state) {
+  panel(ctx, 18, 14, 600, 96);
+  text(ctx, 'ZIPLINE THE BRIBE — 5 COAL, DEPOSIT LOST', 34, 54, 27, '#ffd166');
+  text(ctx, 'Roof to roof over 12 districts · Sorn lane right', 34, 86, 20);
+  panel(ctx, 700, 14, 306, 96);
+  text(ctx, `COAL ${state.coal} · 17:12 · 3 STOPS`, 716, 54, 23, '#ffd166');
+  text(ctx, '1 bridge · 2 stair · 3 zipline', 716, 86, 19, '#9be7c4');
   text(ctx, gapLabel(state), 512, 150, 26, '#2ec4b6', 'center');
   ctx.fillStyle = 'rgba(26,18,12,0.88)'; ctx.fillRect(0, H - 38, W, 38);
   text(ctx, footerLine(), W / 2, H - 13, 17, '#ffd166', 'center');
