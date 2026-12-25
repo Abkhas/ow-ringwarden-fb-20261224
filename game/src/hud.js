@@ -25,8 +25,8 @@ function text(ctx, str, x, y, size, colour = '#fff7e0', align = 'left', weight =
 export function drawCoverHud(ctx, state) {
   const fr = fractions(state);
   // Block 1: countdown + loss + cascade + modes, two lines only.
-  panel(ctx, 14, 12, 548, 88);
-  text(ctx, `${WORLD.bellIn} TO THE BELL — 3 DISTRICTS DARK`, 30, 50, 30, '#ffd166');
+  panel(ctx, 14, 12, 492, 88);
+  text(ctx, `${WORLD.bellIn} TO THE BELL · 3 DARK`, 30, 50, 31, '#ffd166');
   text(ctx, `${fr.lit}/${fr.districts} lit · ONE PULL LIT 7 · FESTIVAL GATE 770 m`,
     30, 82, 19, '#9be7c4');
 

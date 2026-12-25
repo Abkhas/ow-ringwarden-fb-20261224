@@ -137,6 +137,13 @@ function figure(ctx, cam, x, z, height, cloak, skin, opts = {}) {
     { x: base.x + wpx * 0.22, y: top.y + hpx * 0.22 },
     { x: base.x - wpx * 0.22, y: top.y + hpx * 0.22 },
   ], cloak);
+  if (opts.sash) {
+    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = Math.max(3, hpx * 0.06);
+    ctx.beginPath();
+    ctx.moveTo(base.x - wpx * 0.28, top.y + hpx * 0.34);
+    ctx.lineTo(base.x + wpx * 0.3, top.y + hpx * 0.62);
+    ctx.stroke();
+  }
   // head + hood
   ctx.fillStyle = skin;
   ctx.beginPath(); ctx.arc(base.x, top.y + hpx * 0.1, hpx * 0.1, 0, 7); ctx.fill();
@@ -236,6 +243,22 @@ function tram(ctx, cam, x, z, colour, label, board = 'THEATRE BEND') {
   ctx.textAlign = 'center';
   const boardMid = lerpP(c[4], c[5], 0.5);
   ctx.fillText(board, boardMid.x + 16 * Math.min(1.4, c[0].k), boardMid.y + (c[0].y - c[4].y) * 0.24);
+  // Cream waist stripe + rear windows so the hero rear face has form.
+  const stripeY = (c[0].y - c[4].y) * 0.52;
+  poly(ctx, [
+    { x: c[4].x, y: c[4].y + stripeY }, { x: c[5].x, y: c[5].y + stripeY },
+    { x: c[5].x, y: c[5].y + stripeY + (c[0].y - c[4].y) * 0.09 },
+    { x: c[4].x, y: c[4].y + stripeY + (c[0].y - c[4].y) * 0.09 },
+  ], '#ffe9b0');
+  for (let i = 0; i < 3; i++) {
+    const t0 = 0.18 + i * 0.26;
+    const wx = lerpP(c[4], c[5], t0).x;
+    const ww = (c[5].x - c[4].x) * 0.17;
+    ctx.fillStyle = '#bfe8ef';
+    ctx.fillRect(wx, c[4].y + (c[0].y - c[4].y) * 0.66, ww, (c[0].y - c[4].y) * 0.2);
+    ctx.strokeStyle = '#7a2d1e'; ctx.lineWidth = 2;
+    ctx.strokeRect(wx, c[4].y + (c[0].y - c[4].y) * 0.66, ww, (c[0].y - c[4].y) * 0.2);
+  }
   ctx.fillStyle = '#ff5a3c';
   [0.08, 0.92].forEach((t) => {
     const p = lerpP(c[0], c[1], t);
@@ -258,12 +281,12 @@ function tram(ctx, cam, x, z, colour, label, board = 'THEATRE BEND') {
   if (label) {
     // Painted along the tram's side, following its perspective slope, so
     // it never collides with figure labels above the roof.
-    const a = lerpP(c[1], c[2], 0.18), b = lerpP(c[1], c[2], 0.92);
-    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - (c[1].y - c[5].y) * 0.22 };
+    const a = lerpP(c[1], c[2], 0.3), b = lerpP(c[1], c[2], 0.95);
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - (c[1].y - c[5].y) * 0.3 };
     ctx.save();
     ctx.translate(mid.x, mid.y);
-    ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
-    ctx.font = `bold ${Math.max(13, Math.min(23, 7.5 * c[0].k))}px system-ui, sans-serif`;
+    ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x) * 0.55);
+    ctx.font = `bold ${Math.max(12, Math.min(20, 6.5 * c[0].k))}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(30,20,10,0.65)';
     ctx.fillText(label, 2, 2);
@@ -423,20 +446,20 @@ export function drawWorld(ctx, state, city, t) {
   // Sorn's teal tram on his parallel route, Sorn himself aboard and
   // already behind: the rival is a driven vehicle in the scene, not a tag.
   const sornTramZ = 238 + Math.sin(t * 0.7) * 6;
-  tram(ctx, cam, 208, sornTramZ, '#178582', 'SORN', 'TOLLGATE');
+  tram(ctx, cam, 208, sornTramZ, '#178582', null, 'TOLLGATE');
   const sorn = figure(ctx, cam, 208, sornTramZ + 14, 24, '#0f6f6f', '#d9a066',
-    { baseY: 34, armUp: true });
+    { baseY: 34, armUp: true, label: 'SORN' });
   drawDroppedFlag(ctx, cam, 152, 196);
   // Bramm the gatekeeper on his roadside platform, waving our tram
   // through the ring gate he keeps: second acting character, in-world.
-  const bramm = figure(ctx, cam, 54, 122, 27, '#8c4a2f', '#f0c297',
+  const bramm = figure(ctx, cam, 46, 84, 28, '#8c4a2f', '#f0c297',
     { armUp: true, label: 'BRAMM' });
   // Our tram, the cover hero: fills the lower third, driving toward the
   // Festival Gate, the Warden aboard at the rear rail with his staff.
   // The drive label sits clear above the roof; WARDEN tags the figure.
-  const ourTram = tram(ctx, cam, -18, state.tramZ, '#d64533', 'YOU DRIVE → 640 m');
-  const warden = figure(ctx, cam, -42, state.tramZ + 8, 30, '#5b3a8c', '#f0c297',
-    { baseY: 38, staff: true, label: 'WARDEN' });
+  const ourTram = tram(ctx, cam, -18, state.tramZ, '#d64533', 'YOU DRIVE');
+  const warden = figure(ctx, cam, -42, state.tramZ + 8, 30, '#6a3fb5', '#f0c297',
+    { baseY: 38, staff: true, sash: true, label: 'WARDEN' });
   return { cam, bramm, sorn, warden, ourTram };
 }
 
